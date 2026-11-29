@@ -327,6 +327,13 @@ bool probeDfPlayer(DFPlayerMini_Fast& player) { player.volume(22); return player
 // setup() and loop() must have external linkage for the Arduino core to find them.
 void setup() {
   if (kEnableSerialLogs) Serial.begin(115200);
+#if ARDUINO_USB_MODE && ARDUINO_USB_CDC_ON_BOOT
+  // Serial is the S3's USB CDC.  With a USB host attached but no terminal
+  // reading, a full TX buffer makes each print block for up to ~2 s, which
+  // stalled commands after a burst of button presses until reboot.  Drop log
+  // output instead of waiting.
+  Serial.setTxTimeoutMs(0);
+#endif
   for (uint8_t i = 0; i < 4; ++i) { pinMode(kClusterIdPins[i], INPUT_PULLUP); if (digitalRead(kClusterIdPins[i]) == LOW) gClusterId |= 1 << i; }
   if (gClusterId >= kMaxClusters) gClusterId = 0;
   for (int8_t pin : kPirPins) pinMode(pin, INPUT);
