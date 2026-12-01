@@ -31,7 +31,7 @@ namespace {
 using namespace derek_sa;
 
 // Shown at the top right of the display.  Increment on every upload.
-constexpr const char* kFirmwareVersion = "v2";
+constexpr const char* kFirmwareVersion = "v13";
 
 constexpr bool kEnableSerialLogs = true;
 constexpr uint8_t kMaxClusters = 15;
@@ -41,24 +41,23 @@ constexpr uint32_t kClusterOfflineMs = 5000;
 constexpr uint32_t kRemoteDebounceMs = 125;
 constexpr uint8_t kBootButtonPin = 28;
 constexpr uint32_t kBoardButtonDebounceMs = 50;
-constexpr uint32_t kBoardButtonPollMs = 20;  // PWR is read over the I2C bus shared with touch
+// PWR and the RF receiver are read from the I/O expander over the I2C bus
+// shared with touch, so they are polled together at this interval.
+constexpr uint32_t kBoardButtonPollMs = 20;
 constexpr uint8_t kBroadcastMac[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 
-// RX480E receiver outputs for fob A, B, C, D; -1 means not connected.  The
-// Halloween MCU used GPIO 18/17/16/15, but on the ESP32-C5 GPIO15-22 are the
-// flash/PSRAM bus, so touching them crashes the board.  Assign free GPIOs from
-// the C5 board's 32-pin header (check the Waveshare schematic) once wired.
-constexpr int8_t kRemoteButtonPins[4] = {-1, -1, -1, -1};
-
-// GPIOs this board already uses: LCD SPI 2/5/6/7/8, USB 13/14, flash/PSRAM
-// 15-22, board I2C 26/27, BOOT 28.
-constexpr bool isUsableRemotePin(int8_t pin) {
-  return pin < 0 || (pin < 29 && pin != 2 && !(pin >= 5 && pin <= 8) && pin != 13 && pin != 14 &&
-                     !(pin >= 15 && pin <= 22) && pin != 26 && pin != 27 && pin != 28);
-}
-static_assert(isUsableRemotePin(kRemoteButtonPins[0]) && isUsableRemotePin(kRemoteButtonPins[1]) &&
-                  isUsableRemotePin(kRemoteButtonPins[2]) && isUsableRemotePin(kRemoteButtonPins[3]),
-              "An RF receiver pin is reserved by the ESP32-C5 board");
+// RX480E receiver outputs for fob A, B, C, D, as CH32V006 expander inputs
+// (EXIO numbers; -1 means not connected).  The ESP32-C5 header GPIOs did not
+// register input on this board, so the receiver uses the header's E8-E11:
+// D0 -> E8 (pin 6), D1 -> E9 (pin 8), D2 -> E10 (pin 10), D3 -> E11 (pin 12),
+// powered from pin 31 (3V3) and pin 29 (GND).  The installed fob's letters run
+// opposite the receiver outputs (D3 = A ... D0 = D; see derek-mcu's
+// RX480E-QLC-Integration.md), hence the reversed order here.
+constexpr int8_t kRemoteButtonExio[4] = {11, 10, 9, 8};
+static_assert(kRemoteButtonExio[0] < 16 && kRemoteButtonExio[1] < 16 && kRemoteButtonExio[2] < 16 && kRemoteButtonExio[3] < 16,
+              "The expander has EXIO0-15");
+// Logs each RF input change (concise; useful to confirm the fob mapping).
+constexpr bool kLogRemoteChanges = true;
 constexpr SequenceId kRemoteSequences[4] = {
     kSequenceMerryChristmas, kSequenceGoingShopping,
     kSequenceThankYouDonation, kSequenceSantasHelper};
@@ -133,13 +132,50 @@ void requestTest(uint8_t argument) {
 }
 void sendDiscovery() { sendCommand(kPacketDiscover, kSequenceRest); }
 
-void updateRemote(uint32_t nowMs) {
+// The RX480E drives D0-D3 high while a fob button is held (momentary mode);
+// a rising edge starts that button's show.  The first successful read only
+// records the levels, so an output already high at boot does not fire.
+void updateRemote(uint32_t nowMs, uint16_t exioLevels) {
+  static bool primed = false;
+  if (!primed) {
+    primed = true;
+    for (uint8_t i = 0; i < 4; ++i) gRemoteWasPressed[i] = kRemoteButtonExio[i] >= 0 && (exioLevels & (1U << kRemoteButtonExio[i])) != 0;
+    if (kLogRemoteChanges) Serial.printf("RF inputs ready (EXIO levels 0x%04X)\n", exioLevels);
+    return;
+  }
   for (uint8_t i = 0; i < 4; ++i) {
-    if (kRemoteButtonPins[i] < 0) continue;
-    const bool pressed = digitalRead(kRemoteButtonPins[i]) == HIGH;
-    if (pressed && !gRemoteWasPressed[i] && nowMs - gRemoteLastAtMs[i] >= kRemoteDebounceMs) { requestSequence(kRemoteSequences[i]); gRemoteLastAtMs[i] = nowMs; }
+    if (kRemoteButtonExio[i] < 0) continue;
+    const bool pressed = (exioLevels & (1U << kRemoteButtonExio[i])) != 0;
+    if (kLogRemoteChanges && pressed != gRemoteWasPressed[i]) Serial.printf("RF %c (E%d) -> %s\n", 'A' + i, kRemoteButtonExio[i], pressed ? "HIGH" : "LOW");
+    if (pressed && !gRemoteWasPressed[i] && nowMs - gRemoteLastAtMs[i] >= kRemoteDebounceMs) {
+      requestSequence(kRemoteSequences[i]);
+      touchUiFlashSequence(kRemoteSequences[i]);  // on-screen feedback
+      gRemoteLastAtMs[i] = nowMs;
+    }
     gRemoteWasPressed[i] = pressed;
   }
+}
+// Diagnostics while the receiver is being commissioned: any expander input
+// change (all 16 bits, so a mis-wired line still shows), and failed reads at
+// most every 5 s.
+void logExioChanges(uint16_t exioLevels, uint32_t nowMs) {
+  static bool first = true;
+  static uint16_t previous = 0;
+  static uint32_t lastAtMs = 0;
+  // Also repeated every 10 s, since lines printed before a terminal attaches are lost.
+  if (!kLogRemoteChanges || (!first && exioLevels == previous && nowMs - lastAtMs < 10000)) return;
+  lastAtMs = nowMs;
+  char bits[9] = {};
+  for (uint8_t i = 0; i < 8; ++i) bits[i] = ((exioLevels >> (15 - i)) & 1) ? '1' : '0';
+  Serial.printf("EXIO 0x%04X (E15..E8 = %s)\n", exioLevels, bits);  // one write: Serial drops output it cannot queue
+  first = false; previous = exioLevels;
+}
+void logExioFailures(uint32_t nowMs) {
+  static uint32_t lastAtMs = 0, lastCount = 0;
+  const uint32_t count = Board_IO_ReadFailures();
+  if (!kLogRemoteChanges || count == lastCount || nowMs - lastAtMs < 5000) return;
+  Serial.printf("EXIO read failures: %u in last %u ms\n", static_cast<unsigned>(count - lastCount), static_cast<unsigned>(nowMs - lastAtMs));
+  lastAtMs = nowMs; lastCount = count;
 }
 // Hooks for the two software-readable buttons. RESET is a hardware reset and
 // cannot generate an in-process click event; its cause is reported on boot.
@@ -154,7 +190,14 @@ void updateBoardButtons(uint32_t nowMs) {
   lastPollAtMs = nowMs;
   const bool boot = digitalRead(kBootButtonPin) == LOW;
   bool power = powerPrevious;
-  Board_ReadPowerButton(power);
+  uint16_t exioLevels = 0;
+  // A failed read leaves PWR and the remote as they were.
+  if (Board_ReadInputs(exioLevels)) {
+    power = (exioLevels & (1U << BOARD_PWR_KEY_EXIO)) != 0;
+    updateRemote(nowMs, exioLevels);
+    logExioChanges(exioLevels, nowMs);
+  }
+  logExioFailures(nowMs);
   if (boot != bootPrevious) { bootPrevious = boot; bootChanged = nowMs; }
   if (power != powerPrevious) { powerPrevious = power; powerChanged = nowMs; }
   if (nowMs - bootChanged >= kBoardButtonDebounceMs && boot != bootReported) { bootReported = boot; if (boot) onBootButtonPressed(); }
@@ -217,12 +260,8 @@ void setup() {
   // Drop serial output instead of waiting when no terminal is reading the USB port.
   Serial.setTxTimeoutMs(0);
   Serial.printf("Derek SA MCU firmware %s\n", kFirmwareVersion);
-  // Pull-downs keep an unconnected or unpowered receiver from triggering shows.
-  for (uint8_t i = 0; i < 4; ++i) {
-    if (kRemoteButtonPins[i] < 0) continue;
-    pinMode(kRemoteButtonPins[i], INPUT_PULLDOWN);
-    gRemoteWasPressed[i] = digitalRead(kRemoteButtonPins[i]) == HIGH; gRemoteLastAtMs[i] = millis() - kRemoteDebounceMs;
-  }
+  // RF inputs are read through the expander once touchUiBegin() has set it up.
+  for (uint8_t i = 0; i < 4; ++i) gRemoteLastAtMs[i] = millis() - kRemoteDebounceMs;
   pinMode(kBootButtonPin, INPUT_PULLUP);
   Serial.printf("Reset reason: %d (RESET is a hardware reset)\n", static_cast<int>(esp_reset_reason()));
   if (!touchUiBegin(kFirmwareVersion)) Serial.println("Display or touch unavailable; RF and radio remain enabled.");
@@ -233,7 +272,7 @@ void setup() {
 }
 void loop() {
   const uint32_t now = millis();
-  updateRemote(now); updateSerial(); updateBoardButtons(now);
+  updateSerial(); updateBoardButtons(now);  // also polls the RF remote
   uint8_t touchedSequence = kSequenceRest;
   if (touchUiPollSequence(touchedSequence) && touchedSequence < kSequenceCount) requestSequence(static_cast<SequenceId>(touchedSequence));
   uint8_t testAction = kTestNone;

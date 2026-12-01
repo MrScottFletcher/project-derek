@@ -1,7 +1,7 @@
 # AGENTS.md
 
 ## Project overview
-This repo is the Derek Halloween Animatronic Eyes in a Can System. Under this folder will be several folders for different components of the system.  The cluster sketches will live in a subfolder named "derek-cluster" and the Master Control Unit code will live in a subfolder named "derek-mcu" - and the source code for each will live in a further subfolder named `src/` under each.
+This repo is the Derek Halloween Animatronic Eyes in a Can System. Under this folder will be several folders for different components of the system.  Each deployable target is its own Arduino sketch folder: the `.ino` sits at the folder root, with any supporting sources in a `src/` subfolder (see Repository layout below).
 
 This is a project to control an animatronic Halloween display that is a system of clusters of animatronic eyes in tin cans, wherein each cluster controls up to eight animatronic “eyeballs in cans.”  We will call each pair of eyes in a can a “Derrick”.  Each cluster can power and control up to eight Derricks. We will call each cluster of dereks and its controller and accessories a "Cluster"   The entire system can consist of up to 15 clusters, with a single master control unit (MCU) running QLC+ and communicating with the clusters via ESP-NOW   
 
@@ -29,17 +29,20 @@ The Master Control Unit - to be called the MCU - will run the ESP-NOW gateway co
 ## Conventions
 - Prefer existing patterns over new abstractions.
 - Keep edits scoped.
-- Use TypeScript strict-safe patterns.
+
+## Repository layout
+- `derek-mcu/`, `derek-cluster/`: Halloween system. The MCU bridges QLC+ (Art-Net in, OSC out) to the clusters over ESP-NOW (protocol magic `0xD311`).
+- `derek-mcu-sa/`, `derek-cluster-sa/`: standalone Salvation Army Red Kettle system. A Waveshare ESP32-C5 touchscreen MCU triggers sequences stored in the cluster firmware; no PC or QLC+. Protocol magic `0x5341`, deliberately incompatible with the Halloween protocol. `src/SAProtocol.h` exists in both folders and must be changed in both together.
+- `qlcplus/`: QLC+ workspaces, fixtures, input profiles, animation catalog and mapping references for the Halloween system.
+- `3d-files/`, `kicad/`, `flux-ai-exports/`, `print/`: printed parts, PCB designs, and can labels.
 
 ## Commands
-- Install: `npm install`
-- Dev: `npm run dev`
-- Test: `npm test`
-- Lint: `npm run lint`
+Each firmware folder is an Arduino sketch. Folders with a `sketch.yaml` pin the board, core and library versions:
+- Compile: `arduino-cli compile --profile <profile> <sketch-folder>` (profiles: `cluster-s3-sa`, `waveshare-c5-sa`)
+- Upload: add `-p <port> --upload`
 
 ## Notes
-- Reuse shared UI components from `src/components`.
-- Do not change generated files under `dist/`.
+- Do not change generated files under `build/` folders (they are git-ignored).
 
 ## Arduino Agent Directives
 - Do not change any hardware pin assignments, ESP-NOW peer addresses, servo channel mappings, LED ordering, PIR input mappings, or DFPlayer serial assignments unless the user explicitly asks for a hardware remap.

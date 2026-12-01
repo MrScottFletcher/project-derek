@@ -4,7 +4,7 @@ profiles:
     # Same board selection the Halloween derek-cluster sketch builds with;
     # core 3.3.12 matches derek-mcu-sa so both ends share one ESP-NOW stack.
     fqbn: esp32:esp32:fri3d_2024_esp32s3:USBMode=hwcdc,CPUFreq=240,FlashMode=qio,LoopCore=1,EventsCore=1
-    port: COM8    protocol: serial
+    port: COM9    protocol: serial
     platforms:
       - platform: esp32:esp32 (3.3.12)
         platform_index_url: https://espressif.github.io/arduino-esp32/package_esp32_index.json

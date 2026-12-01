@@ -1,4 +1,4 @@
-default_profile: mcu-waveshare-c5-sa
+default_profile: waveshare-c5-sa
 profiles:
   waveshare-c5-sa:
     fqbn: esp32:esp32:esp32c5:CDCOnBoot=cdc,PSRAM=enabled,FlashMode=qio,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB

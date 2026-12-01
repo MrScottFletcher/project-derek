@@ -139,22 +139,29 @@ Triggers for performances may include:
 - PIR motion input
 - Manual operator control through the MCU web interface
 
-## Planned Repository Structure
+## Repository Structure
 
-The repository is expected to organize code by deployable target:
+Each deployable target is its own Arduino sketch folder. There are two independent systems that share the same cluster hardware:
 
 ```text
 project-derek/
-  derek-cluster/
-    src/
-  derek-mcu/
-    src/
+  derek-mcu/          Halloween MCU: QLC+ Art-Net in, OSC out, ESP-NOW to clusters
+  derek-cluster/      Halloween cluster firmware (+ qlc-fixtures/)
+  derek-mcu-sa/       Standalone MCU: Waveshare ESP32-C5 3.5" touchscreen
+  derek-cluster-sa/   Standalone cluster firmware with built-in sequences
+  qlcplus/            QLC+ workspaces, fixtures, input profiles, animation catalog
+  3d-files/           Printable can, mechanism, and mount parts
+  kicad/, flux-ai-exports/   Cluster controller and can PCB designs
+  print/              Can labels
 ```
 
-In this structure:
+### Halloween system (`derek-mcu`, `derek-cluster`)
 
-- `derek-cluster/src/` contains cluster firmware and direct hardware control logic
-- `derek-mcu/src/` contains master orchestration, configuration, communications, and web UI logic
+QLC+ on a PC sends Art-Net to the MCU, which forwards per-Derek channels to the clusters over ESP-NOW (protocol magic `0xD311`). PIR events come back from the clusters and are forwarded to QLC+ as OSC. An RX480E RF remote can trigger shows (see `derek-mcu/RX480E-QLC-Integration.md`).
+
+### Standalone system (`derek-mcu-sa`, `derek-cluster-sa`)
+
+Built for the Salvation Army Red Kettle display, with no PC or QLC+ required. The MCU runs on a Waveshare ESP32-C5-Touch-LCD-3.5. Its touchscreen offers four shows, Rest / Hide, and a Test mode. The clusters store the sequences themselves (timed poses plus DFPlayer tracks), so the MCU sends only short commands: Discover, PlaySequence, Rest, Test, and Status. The protocol uses magic `0x5341` and does not interoperate with the Halloween firmware. See each folder's README for details.
 
 ## Engineering Guidelines
 
@@ -172,23 +179,18 @@ For embedded code, motion, LEDs, audio, radio, and sensing should be able to ope
 
 ## Development Notes
 
-General project commands:
+All firmware targets ESP32-class boards using the Arduino ESP32 core. The standalone sketches pin their board, core (3.3.12), and library versions in `sketch.yaml`:
 
-- Install: `npm install`
-- Development: `npm run dev`
-- Test: `npm test`
-- Lint: `npm run lint`
+```sh
+arduino-cli compile --profile cluster-s3-sa derek-cluster-sa
+arduino-cli compile --profile waveshare-c5-sa derek-mcu-sa
+```
 
-Additional implementation details may vary between the MCU application and the cluster firmware as those directories are added.
+Add `-p <port> --upload` to flash. Build output goes to each folder's `build/` directory, which is git-ignored.
 
 ## Current Status
 
-This repository is currently in an early stage and serves as the home for the Derek system architecture, firmware organization, and future control software.
+Both systems have working firmware. Not yet documented here:
 
-As the codebase grows, this README should be expanded with:
-
-- Build instructions per target
 - Hardware BOM and wiring references
-- Wireless protocol details
 - Calibration workflow
-- Performance authoring and deployment notes

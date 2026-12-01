@@ -40,7 +40,7 @@ constexpr uint16_t kServoMaxPulseUs = 2500;
 constexpr uint8_t kPixelsPerDerek = 4;  // spotlight x2, right eye, left eye
 constexpr uint16_t kTotalPixels = kMaxDerricks * kPixelsPerDerek;
 // Interval between servo/LED updates; each update writes every PCA9685 channel.
-constexpr uint32_t kMotionUpdateMs = 40;
+constexpr uint32_t kMotionUpdateMs = 20;
 // When several Dereks in this cluster are told to raise at the same moment,
 // each starts lifting this long after the previous one, in Derek order (1..8),
 // so the cluster's supply never sees all lift servos start together.  Lowering
@@ -48,11 +48,43 @@ constexpr uint32_t kMotionUpdateMs = 40;
 // per motion update (kMotionUpdateMs), so a stagger shorter than that starts
 // some Dereks on the same update.
 constexpr uint32_t kLiftRaiseStaggerMs = 20;
-// Lift degrees moved per motion update.  Ramped is the normal slew (75 deg/s at 40 ms);
+// Lift degrees moved per motion update.  Ramped is the normal slew (150 deg/s at 20 ms);
 // immediate covers the whole 0-170 range in one update (a deliberate snap,
 // used only when the MCU's Test screen has Speedramp unchecked).
 constexpr uint8_t kLiftStepRampedDeg = 3;
 constexpr uint8_t kLiftStepImmediateDeg = 170;
+// Pan degrees moved per motion update outside sequences (rest and test).
+constexpr uint8_t kPanStepDefaultDeg = 4;
+
+// Sequence variation.  The sequence tables are shared choreography; each Derek
+// plays it on its own clock with small per-step differences, and each cluster
+// plays it with its own Derek-to-part assignment, so cans and clusters do not
+// move or change color in lockstep.  Colors always come from the table, so a
+// sequence keeps its color theme.  Random draws are seeded from the cluster
+// ID, sequence and command ID: each cluster differs, and so does each press.
+// A Derek starts a sequence 0..kDerekStartSpreadMs after the command.
+constexpr uint32_t kDerekStartSpreadMs = 700;
+// Each step a Derek plays lasts this percentage range of the table duration,
+// drawn per Derek per step, so the cans drift further apart as the show loops.
+constexpr uint8_t kStepTimeMinPercent = 80;
+constexpr uint8_t kStepTimeMaxPercent = 135;
+// Per Derek, per step: pan moves up to +/- this from the table angle...
+constexpr uint8_t kPanJitterDeg = 12;
+// ...and is kept inside this range (the same span as the Test Left/Right poses).
+constexpr uint8_t kSequencePanMin = 30;
+constexpr uint8_t kSequencePanMax = 150;
+// A raised lift stops 0..this many degrees below the table height.  Hidden
+// (lift 0) poses are never changed.
+constexpr uint8_t kLiftDipMaxDeg = 20;
+// Pan speed per Derek per step, degrees per motion update; never faster than
+// kPanStepDefaultDeg.
+constexpr uint8_t kPanStepMinDeg = 2;
+constexpr uint8_t kPanStepMaxDeg = kPanStepDefaultDeg;
+// Marks a Derek waiting for the first step of a sequence.
+constexpr uint8_t kNoStep = 0xFF;
+// Every show runs this long, then every Derek rests.  Each show's audio files
+// are made to this length, so motion and sound end together.
+constexpr uint32_t kSequenceDurationMs = 20000;
 // Servo output follows the Halloween derek-cluster, which runs on this same
 // hardware: angles map 0-180 deg to the pulse range for both axes (lift is
 // only clamped to 170), a channel is written only when its pulse changes and
@@ -83,8 +115,28 @@ constexpr uint8_t kBroadcastMac[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 struct Color { uint8_t r; uint8_t g; uint8_t b; };
 struct Pose { uint8_t pan; uint8_t lift; Color spot; Color right; Color left; };
 struct SequenceStep { uint16_t durationMs; Pose poses[kMaxDerricks]; };
-struct SequenceDefinition { uint16_t audioTrackA; uint16_t audioTrackB; const SequenceStep* steps; uint8_t stepCount; };
-struct DerekState { Pose current; Pose target; bool liftWaiting; uint32_t liftStartAtMs; uint8_t liftStepDeg; };
+// A show has audioVersions audio versions, played in turn: each play of a show
+// on this cluster uses the next version.  They are consecutive tracks starting
+// at firstAudioTrack in the SD card's /MP3 folder (0001.mp3 = track 1); 0
+// versions means no audio.  Both DFPlayers play the same track number.  Each
+// DFPlayer's card holds its own recordings under the same numbers, so the two
+// players and every cluster sound different.
+struct SequenceDefinition { uint16_t firstAudioTrack; uint8_t audioVersions; const SequenceStep* steps; uint8_t stepCount; };
+struct DerekState {
+  Pose current; Pose target; bool liftWaiting; uint32_t liftStartAtMs; uint8_t liftStepDeg; uint8_t panStepDeg;
+  uint8_t stepIndex;      // this Derek's own position in the running sequence, or kNoStep
+  uint32_t nextStepAtMs;  // when this Derek moves to its next step
+};
+// Small deterministic generator (xorshift32) for sequence variation.
+struct VariationRng {
+  uint32_t state = 1;
+  void seed(uint32_t value) {
+    value ^= value >> 16; value *= 0x7feb352dUL; value ^= value >> 15; value *= 0x846ca68bUL; value ^= value >> 16;
+    state = value ? value : 1;
+  }
+  uint32_t next() { state ^= state << 13; state ^= state >> 17; state ^= state << 5; return state; }
+  int32_t range(int32_t low, int32_t high) { return low + static_cast<int32_t>(next() % static_cast<uint32_t>(high - low + 1)); }
+};
 
 constexpr Color kOff = {0, 0, 0};
 constexpr Color kRed = {180, 0, 0};
@@ -125,10 +177,22 @@ constexpr SequenceStep kHelperSteps[] = {
   {1200, {P(135, 155, kRed), P(115, 155, kGreen), P(95, 155, kRed), P(75, 155, kGreen), P(55, 155, kRed), P(75, 155, kGreen), P(95, 155, kRed), P(115, 155, kGreen)}}};
 #undef P
 
+// Audio tracks: Merry Christmas 1-4, Going Shopping 5-7, Thank You 8-9,
+// Santa's Helper 10-11.  Each show's first track follows the previous show's
+// last; changing a version count renumbers every later show.
 constexpr SequenceDefinition kSequences[kSequenceCount] = {
-  {0, 0, kRestSteps, 1}, {1, 2, kChristmasSteps, 3}, {3, 4, kShoppingSteps, 3},
-  {5, 6, kThankYouSteps, 3}, {7, 8, kHelperSteps, 3},
+  {0, 0, kRestSteps, 1}, {1, 4, kChristmasSteps, 3}, {5, 3, kShoppingSteps, 3},
+  {8, 2, kThankYouSteps, 3}, {10, 2, kHelperSteps, 3},
 };
+constexpr bool audioTracksAreConsecutive() {
+  uint16_t next = 1;
+  for (uint8_t i = kSequenceRest + 1; i < kSequenceCount; ++i) {
+    if (kSequences[i].firstAudioTrack != next || !kSequences[i].audioVersions) return false;
+    next += kSequences[i].audioVersions;
+  }
+  return true;
+}
+static_assert(audioTracksAreConsecutive(), "Show audio tracks must run 1, 2, 3... with no gaps or overlaps");
 
 DerekState gDerricks[kMaxDerricks];
 Adafruit_PWMServoDriver gPca(kPcaAddress, Wire);
@@ -139,9 +203,17 @@ DFPlayerMini_Fast gDf1, gDf2;
 // succeeds, and a player still booting may miss the setup probe, so playback
 // is attempted either way.
 bool gPcaReady = false, gDf1Responding = false, gDf2Responding = false, gRadioReady = false;
-uint8_t gClusterId = 0, gPirBits = 0, gRunningSequence = kSequenceRest, gStepIndex = 0;
+uint8_t gClusterId = 0, gPirBits = 0, gRunningSequence = kSequenceRest;
 uint16_t gLastCommandId = 0;
-uint32_t gStepStartedAtMs = 0, gLastMotionAtMs = 0, gLastStatusAtMs = 0, gLastServoErrorLogAtMs = 0;
+uint32_t gLastMotionAtMs = 0, gLastStatusAtMs = 0, gLastServoErrorLogAtMs = 0;
+uint32_t gNextRaiseSlotAtMs = 0;  // earliest start for the next lift raise in this cluster
+uint32_t gSequenceEndsAtMs = 0;   // when the running show stops and every Derek rests
+// Per show, the audio version (0-based) its next play uses; every show starts
+// at version 1 after a reboot.
+uint8_t gNextAudioVersion[kSequenceCount] = {};
+VariationRng gRng;
+uint8_t gPartRotation = 0;  // Derek i plays table part (i + gPartRotation) % 8
+bool gPanMirror = false;    // play the table's pan angles mirrored left/right
 uint16_t gServoWriteFailures[kPcaChannelCount] = {};  // since the last log line
 uint16_t gServoTicks[kPcaChannelCount] = {};           // last requested pulse per channel
 uint8_t gServoPassesLeft[kPcaChannelCount] = {};       // successful writes still owed
@@ -217,41 +289,88 @@ void logServoWriteFailures(uint32_t nowMs) {
   if (any) Serial.println();
 }
 uint8_t moveToward(uint8_t current, uint8_t target, uint8_t amount) { return current < target ? min<uint16_t>(current + amount, target) : (current > target ? max<int16_t>(current - amount, target) : current); }
-// Call after changing targets.  A Derek whose lift target changed upward waits
-// its turn (kLiftRaiseStaggerMs after the previous raiser); one whose target
-// changed downward moves at once.  Unchanged targets keep any pending start.
-void staggerLiftRaises(const uint8_t previousLiftTargets[kMaxDerricks], uint32_t nowMs) {
-  uint32_t startAtMs = nowMs;
-  for (uint8_t i = 0; i < kMaxDerricks; ++i) {
-    DerekState& d = gDerricks[i];
-    if (d.target.lift == previousLiftTargets[i]) continue;
-    if (d.target.lift > d.current.lift) { d.liftWaiting = true; d.liftStartAtMs = startAtMs; startAtMs += kLiftRaiseStaggerMs; }
-    else d.liftWaiting = false;
-  }
+// Call after changing a Derek's lift target.  A raise waits for the cluster's
+// next raise slot, so no two lift servos in this cluster start raising within
+// kLiftRaiseStaggerMs of each other, whichever Derek or step asks.  A lowering
+// moves at once.  An unchanged target keeps any pending start.
+void scheduleLift(DerekState& d, uint8_t previousTargetLift, uint32_t nowMs) {
+  if (d.target.lift == previousTargetLift) return;
+  if (d.target.lift <= d.current.lift) { d.liftWaiting = false; return; }
+  const uint32_t startAtMs = static_cast<int32_t>(gNextRaiseSlotAtMs - nowMs) > 0 ? gNextRaiseSlotAtMs : nowMs;
+  d.liftWaiting = true; d.liftStartAtMs = startAtMs; gNextRaiseSlotAtMs = startAtMs + kLiftRaiseStaggerMs;
 }
-void setTargets(const Pose poses[kMaxDerricks], uint32_t nowMs) {
-  uint8_t previousLift[kMaxDerricks];
-  for (uint8_t i = 0; i < kMaxDerricks; ++i) { previousLift[i] = gDerricks[i].target.lift; gDerricks[i].target = poses[i]; gDerricks[i].liftStepDeg = kLiftStepRampedDeg; }
-  staggerLiftRaises(previousLift, nowMs);
+void setDerekTarget(DerekState& d, const Pose& pose, uint8_t panStepDeg, uint32_t nowMs) {
+  const uint8_t previousLift = d.target.lift;
+  d.target = pose; d.liftStepDeg = kLiftStepRampedDeg; d.panStepDeg = panStepDeg;
+  scheduleLift(d, previousLift, nowMs);
 }
-void applyStep(uint8_t index, uint32_t nowMs) { const SequenceDefinition& sequence = kSequences[gRunningSequence]; setTargets(sequence.steps[index].poses, nowMs); }
-void playAudio(const SequenceDefinition& sequence) { if (sequence.audioTrackA) gDf1.play(sequence.audioTrackA); if (sequence.audioTrackB) gDf2.play(sequence.audioTrackB); }
-void startSequence(uint8_t sequenceId, uint16_t commandId, uint32_t nowMs) {
-  gRunningSequence = sequenceId < kSequenceCount ? sequenceId : kSequenceRest;
-  gLastCommandId = commandId; gStepIndex = 0; gStepStartedAtMs = nowMs;
-  applyStep(0, nowMs); playAudio(kSequences[gRunningSequence]);
-  if (kEnableSerialLogs) { Serial.printf("SA sequence %u, command %u\n", gRunningSequence, commandId); }
+// The table pose a Derek plays for a step, varied for this cluster and step.
+Pose variedPose(uint8_t derek, uint8_t stepIndex) {
+  Pose pose = kSequences[gRunningSequence].steps[stepIndex].poses[(derek + gPartRotation) % kMaxDerricks];
+  const int16_t pan = (gPanMirror ? 180 - pose.pan : pose.pan) + gRng.range(-kPanJitterDeg, kPanJitterDeg);
+  pose.pan = static_cast<uint8_t>(constrain(pan, kSequencePanMin, kSequencePanMax));
+  if (pose.lift > kLiftDipMaxDeg) pose.lift -= static_cast<uint8_t>(gRng.range(0, kLiftDipMaxDeg));
+  return pose;
 }
-void advanceSequence(uint32_t nowMs) {
+// Moves one Derek to its next step and schedules the one after.
+void advanceDerek(uint8_t derek, uint32_t nowMs) {
+  DerekState& d = gDerricks[derek];
   const SequenceDefinition& sequence = kSequences[gRunningSequence];
-  if (gRunningSequence == kSequenceRest || (nowMs - gStepStartedAtMs) < sequence.steps[gStepIndex].durationMs) return;
-  gStepIndex = (gStepIndex + 1) % sequence.stepCount; gStepStartedAtMs = nowMs; applyStep(gStepIndex, nowMs);
+  d.stepIndex = d.stepIndex == kNoStep ? 0 : (d.stepIndex + 1) % sequence.stepCount;
+  setDerekTarget(d, variedPose(derek, d.stepIndex), static_cast<uint8_t>(gRng.range(kPanStepMinDeg, kPanStepMaxDeg)), nowMs);
+  const uint32_t percent = static_cast<uint32_t>(gRng.range(kStepTimeMinPercent, kStepTimeMaxPercent));
+  d.nextStepAtMs = nowMs + sequence.steps[d.stepIndex].durationMs * percent / 100U;
+}
+// Starts this show's next audio version on both DFPlayers and returns its
+// track number, or 0 when the show has no audio.  playFromMP3Folder() selects
+// /MP3/NNNN.mp3 by name, not by the order files were copied to the card.
+uint16_t playNextAudio(uint8_t sequenceId) {
+  const SequenceDefinition& sequence = kSequences[sequenceId];
+  if (!sequence.audioVersions) return 0;
+  const uint16_t track = sequence.firstAudioTrack + gNextAudioVersion[sequenceId];
+  gNextAudioVersion[sequenceId] = (gNextAudioVersion[sequenceId] + 1) % sequence.audioVersions;
+  gDf1.playFromMP3Folder(track); gDf2.playFromMP3Folder(track);
+  return track;
+}
+// Lowers, centers and blacks out every Derek at once; lowering is never delayed.
+void restAll(uint32_t nowMs) {
+  gRunningSequence = kSequenceRest;
+  for (DerekState& d : gDerricks) { d.stepIndex = kNoStep; setDerekTarget(d, kRestPose, kPanStepDefaultDeg, nowMs); }
+}
+// A Rest command (or an unknown show) also silences both DFPlayers.
+void startSequence(uint8_t sequenceId, uint16_t commandId, uint32_t nowMs) {
+  gLastCommandId = commandId;
+  if (sequenceId == kSequenceRest || sequenceId >= kSequenceCount) {
+    restAll(nowMs); gDf1.stop(); gDf2.stop();
+    if (kEnableSerialLogs) Serial.printf("SA rest, command %u\n", commandId);
+    return;
+  }
+  gRunningSequence = sequenceId; gSequenceEndsAtMs = nowMs + kSequenceDurationMs;
+  // Each cluster plays the table with its own part assignment and mirroring,
+  // chosen from its ID and the sequence: IDs 0-7 always get different
+  // rotations (3 is coprime with 8).  Then each Derek starts on its own clock.
+  gPartRotation = static_cast<uint8_t>((gClusterId * 3U + gRunningSequence) % kMaxDerricks);
+  gPanMirror = ((gClusterId >> 1) ^ gRunningSequence) & 1U;
+  gRng.seed((static_cast<uint32_t>(gClusterId) << 24) ^ (static_cast<uint32_t>(gRunningSequence) << 16) ^ commandId);
+  for (DerekState& d : gDerricks) { d.stepIndex = kNoStep; d.nextStepAtMs = nowMs + static_cast<uint32_t>(gRng.range(0, kDerekStartSpreadMs)); }
+  const uint16_t track = playNextAudio(gRunningSequence);
+  if (kEnableSerialLogs) Serial.printf("SA sequence %u, command %u, track %u, parts +%u%s\n", gRunningSequence, commandId, track, gPartRotation, gPanMirror ? ", mirrored" : "");
+}
+// Advances each Derek on its own clock until the show's time is up, then rests
+// every Derek.  The audio file ends by itself at the same moment.
+void advanceSequence(uint32_t nowMs) {
+  if (gRunningSequence == kSequenceRest) return;
+  if (static_cast<int32_t>(nowMs - gSequenceEndsAtMs) >= 0) {
+    if (kEnableSerialLogs) Serial.printf("SA sequence %u finished; resting\n", gRunningSequence);
+    restAll(nowMs); return;
+  }
+  for (uint8_t i = 0; i < kMaxDerricks; ++i) if (static_cast<int32_t>(nowMs - gDerricks[i].nextStepAtMs) >= 0) advanceDerek(i, nowMs);
 }
 void updateOutputs(uint32_t nowMs) {
   if (nowMs - gLastMotionAtMs < kMotionUpdateMs) return; gLastMotionAtMs = nowMs;
   bool moving = false;
   for (uint8_t i = 0; i < kMaxDerricks; ++i) {
-    DerekState& d = gDerricks[i]; d.current.pan = moveToward(d.current.pan, d.target.pan, 4);
+    DerekState& d = gDerricks[i]; d.current.pan = moveToward(d.current.pan, d.target.pan, d.panStepDeg);
     if (d.liftWaiting && static_cast<int32_t>(nowMs - d.liftStartAtMs) >= 0) d.liftWaiting = false;
     if (!d.liftWaiting) d.current.lift = moveToward(d.current.lift, d.target.lift, d.liftStepDeg);
     if (d.liftWaiting || d.current.pan != d.target.pan || d.current.lift != d.target.lift) moving = true;
@@ -271,10 +390,10 @@ void applyTest(uint8_t argument, uint16_t commandId, uint32_t nowMs) {
   if (action == kTestNone || action >= kTestActionCount) return;
   gRunningSequence = kSequenceRest; gLastCommandId = commandId;
   const Color colors[] = {kRed, kGreen, kBlue, kWhite, kOff};  // kTestRed..kTestOff
-  uint8_t previousLift[kMaxDerricks];
   for (uint8_t i = 0; i < kMaxDerricks; ++i) {
     Pose& t = gDerricks[i].target;
-    previousLift[i] = t.lift;
+    const uint8_t previousLift = t.lift;
+    gDerricks[i].stepIndex = kNoStep; gDerricks[i].panStepDeg = kPanStepDefaultDeg;
     if (action == kTestUp || action == kTestDown) gDerricks[i].liftStepDeg = immediate ? kLiftStepImmediateDeg : kLiftStepRampedDeg;
     switch (action) {
       case kTestUp: t.lift = kTestLiftUp; break;
@@ -283,8 +402,8 @@ void applyTest(uint8_t argument, uint16_t commandId, uint32_t nowMs) {
       case kTestRight: t.pan = kTestPanRight; break;
       default: t.spot = t.right = t.left = colors[action - kTestRed]; break;
     }
+    scheduleLift(gDerricks[i], previousLift, nowMs);
   }
-  staggerLiftRaises(previousLift, nowMs);
   if (kEnableSerialLogs) Serial.printf("SA test action %u%s, command %u\n", action, immediate ? " (no ramp)" : "", commandId);
 }
 void readPir() { gPirBits = 0; for (uint8_t i = 0; i < 3; ++i) if (digitalRead(kPirPins[i]) == HIGH) gPirBits |= 1 << i; }
@@ -347,10 +466,10 @@ void setup() {
   gDf1.begin(gDf1Serial); gDf2.begin(gDf2Serial);
   gDf1Responding = probeDfPlayer(gDf1); gDf2Responding = probeDfPlayer(gDf2);
   if (!gDf1Responding || !gDf2Responding) Serial.printf("DFPlayer replies: 1=%s 2=%s\n", gDf1Responding ? "yes" : "no", gDf2Responding ? "yes" : "no");
-  for (DerekState& d : gDerricks) { d.current = d.target = kRestPose; d.liftStepDeg = kLiftStepRampedDeg; }
+  for (DerekState& d : gDerricks) { d.current = d.target = kRestPose; d.liftStepDeg = kLiftStepRampedDeg; d.panStepDeg = kPanStepDefaultDeg; d.stepIndex = kNoStep; }
   gRadioReady = startRadio();
   if (!gRadioReady) Serial.println("ESP-NOW initialization failed; running local rest only.");
-  startSequence(kSequenceRest, 0, millis());
+  restAll(millis());
   Serial.printf("Derek SA cluster %u ready on channel %u\n", gClusterId, kEspNowChannel);
 }
 void loop() { const uint32_t now = millis(); readPir(); processCommand(now); advanceSequence(now); updateOutputs(now); serviceServos(now); logServoWriteFailures(now); if (now - gLastStatusAtMs >= kStatusIntervalMs) { sendStatus(); gLastStatusAtMs = now; } }

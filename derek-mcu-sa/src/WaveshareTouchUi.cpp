@@ -309,6 +309,13 @@ const char *const kTestNames[] = {"", "UP", "DOWN", "LEFT", "RIGHT", "RED", "GRE
 static_assert(sizeof(kTestNames) / sizeof(kTestNames[0]) == kTestActionCount, "One name per TestAction");
 bool press_needs_draw = false;
 uint32_t last_tick_ms = 0;
+// RF remote feedback: touchUiFlashSequence() shows a main-screen button in the
+// touched colors (via LV_STATE_USER_1, so a real touch is unaffected) and
+// ui_task clears it after kFlashMs.
+constexpr uint32_t kFlashMs = 400;
+lv_obj_t *show_buttons[kSequenceCount] = {};  // indexed by SequenceId
+lv_obj_t *flashing_button = nullptr;
+uint32_t flash_started_ms = 0;
 bool ui_ready = false;
 
 // Touch-down marks the yellow pressed state for an immediate redraw, done by
@@ -466,6 +473,10 @@ void ui_task(void *) {
     if (xSemaphoreTake(ui_mutex, portMAX_DELAY) == pdTRUE) {
       const uint32_t now = millis();
       lv_tick_inc(now - last_tick_ms); last_tick_ms = now;
+      if (flashing_button && now - flash_started_ms >= kFlashMs) {
+        lv_obj_clear_state(flashing_button, LV_STATE_USER_1);
+        flashing_button = nullptr;
+      }
       lv_timer_handler();
       if (press_needs_draw) { lv_refr_now(nullptr); press_needs_draw = false; }
       xSemaphoreGive(ui_mutex);
@@ -508,6 +519,10 @@ void make_show_ui(const char *firmwareVersion) {
     // While touched: yellow fill, black text (the label inherits it).
     lv_obj_set_style_bg_color(button, lv_color_hex(0xffd800), LV_STATE_PRESSED);
     lv_obj_set_style_text_color(button, lv_color_black(), LV_STATE_PRESSED);
+    // The same look while flashed for an RF remote press.
+    lv_obj_set_style_bg_color(button, lv_color_hex(0xffd800), LV_STATE_USER_1);
+    lv_obj_set_style_text_color(button, lv_color_black(), LV_STATE_USER_1);
+    show_buttons[ids[i]] = button;
     lv_obj_add_event_cb(button, pressed_event, LV_EVENT_PRESSED, nullptr);
     lv_obj_add_event_cb(button, sequence_event, LV_EVENT_CLICKED, reinterpret_cast<void *>(static_cast<uintptr_t>(ids[i])));
     lv_obj_t *label = lv_label_create(button);
@@ -567,6 +582,17 @@ bool touchUiPollTest(uint8_t &action) {
   if (ready) { action = pending_test; have_test = false; }
   xSemaphoreGive(ui_mutex);
   return ready;
+}
+
+void touchUiFlashSequence(uint8_t sequence) {
+  if (!ui_ready || sequence >= kSequenceCount || !show_buttons[sequence]) return;
+  // Skip rather than stall the RF poll if the UI is busy drawing.
+  if (xSemaphoreTake(ui_mutex, pdMS_TO_TICKS(20)) != pdTRUE) return;
+  if (flashing_button && flashing_button != show_buttons[sequence]) lv_obj_clear_state(flashing_button, LV_STATE_USER_1);
+  flashing_button = show_buttons[sequence];
+  lv_obj_add_state(flashing_button, LV_STATE_USER_1);
+  flash_started_ms = millis();
+  xSemaphoreGive(ui_mutex);
 }
 
 void touchUiStatus(const char *name, uint8_t online, bool radioReady) {
