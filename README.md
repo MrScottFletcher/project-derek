@@ -1,196 +1,294 @@
-# Derek Halloween Animatronic Eyes in a Can System
+# Project Derek: Animatronic Eyes in a Can
 
-This repository is for the Derek Halloween Animatronic Eyes in a Can System: a distributed animatronic display built around clusters of moving eyeballs housed in tin cans. The system is designed for synchronized motion, lighting, sound, motion detection, and show control across multiple wireless nodes.
+Project Derek is a distributed animatronic display made of tin cans with moving eyeballs inside. Each can is called a **Derek**. It can hide its eyes inside the can, rise up and push the lid open, look left and right, and light its eyes and spotlight in any color. Up to eight Dereks plug into one **cluster controller**, which also drives two MP3 players, speakers, and three PIR motion sensors. A **Master Control Unit (MCU)** coordinates the clusters over ESP-NOW wireless.
 
-## Project Overview
+This repository holds everything needed to build and run the display: firmware, QLC+ show files, SD-card audio images, PCB designs, 3D-printable parts, and labels.
 
-Each pair of animatronic eyes in a can is called a `Derrick`. A single cluster can control up to eight Derricks, and the full installation can scale to up to 15 cluster nodes coordinated by one Master Control Unit (`MCU`).
+The same cluster hardware runs one of two independent systems:
 
-Each Derrick includes:
+| System | Used for | Show control | Firmware |
+| --- | --- | --- | --- |
+| **Halloween (QLC+)** | Halloween 2026 display | A PC running QLC+ sends Art-Net to the MCU. PIR events and RF remote presses go back to QLC+ as OSC. | [`derek-mcu/`](derek-mcu/), [`derek-cluster/`](derek-cluster/) |
+| **Standalone (Holiday / Red Kettle)** | Salvation Army Red Kettle display, December 2026 | No PC. A touchscreen MCU starts shows that are stored in the cluster firmware. | [`derek-mcu-sa/`](derek-mcu-sa/), [`derek-cluster-sa/`](derek-cluster-sa/) |
 
-- Two servos
-- Addressable RGB LED illumination
-- Independent participation in animations and show sequences
+The two systems use different wireless protocols (magic `0xD311` and `0x5341`) and cannot be mixed. Every MCU and cluster in an installation must run firmware from the same system.
 
-The two servos are used for:
+---
 
-- Horizontal eye direction
-- Vertical eye lift and conceal/reveal motion
+## Contents
 
-The vertical servo not only raises and lowers the eyes, but also lifts the can lid as the eyes emerge.
+- [Repository layout](#repository-layout)
+- [Hardware overview](#hardware-overview)
+- [Halloween (QLC+) system](#halloween-qlc-system)
+- [Standalone (Holiday) system](#standalone-holiday-system)
+- [Audio SD-card images](#audio-sd-card-images)
+- [Building and flashing firmware](#building-and-flashing-firmware)
+- [PCBs, 3D parts and labels](#pcbs-3d-parts-and-labels)
+- [Engineering guidelines](#engineering-guidelines)
+- [Known gaps and gotchas](#known-gaps-and-gotchas)
+- [License](#license)
 
-## System Architecture
+---
 
-The system is split into two primary firmware roles:
-
-- `MCU` (Master Control Unit)
-- `Cluster` controllers
-
-### Master Control Unit
-
-The MCU is the orchestration layer. Its responsibilities include:
-
-- Running or integrating with QLC+ for show control
-- Converting OSC-based control intent into cluster commands
-- Managing configuration and persistent settings
-- Providing a web UI for setup, control, and manual triggering
-- Coordinating performances across one or more clusters
-- Receiving status updates and PIR motion events from clusters
-
-### Cluster Controllers
-
-Each cluster controller is responsible for local hardware control and fail-safe behavior. A cluster manages:
-
-- Up to eight Derricks
-- Servo motion control through a PWM servo controller
-- Addressable RGB LED segments for each Derrick
-- Two DFPlayer MP3 audio modules
-- Audio amplifiers and speakers
-- Three PIR motion sensors: left, center, and right
-- Wireless communication back to the MCU via ESP-NOW
-
-Clusters should continue operating gracefully even if some hardware subsystems are unavailable, and they should report status back to the MCU whenever possible.
-
-## Control and Communication
-
-The system uses:
-
-- `ESP32`-class controllers
-- `ESP-NOW` for wireless MCU-to-cluster communication
-- `OSC` and `QLC+` as part of the higher-level control workflow
-
-Communication is bi-directional:
-
-- The MCU sends orchestration, animation, lighting, audio, and motion commands to clusters
-- Clusters report status and PIR sensor activity back to the MCU
-
-Wireless message formats should be treated as stable contracts between the MCU and cluster firmware.
-
-## Motion, Lighting, and Audio
-
-### Motion
-
-Each Derrick has:
-
-- One servo for left/right aiming
-- One servo for up/down lift and conceal/reveal
-
-Expected motion behavior:
-
-- Straight ahead is centered
-- Horizontal movement can sweep left or right within configured limits
-- Vertical motion can hide the eyes inside the can or raise them fully into view
-- Calibration should support placement of each Derrick within a 360-degree installation layout
-
-Motion control is safety-sensitive and should remain deterministic, non-blocking, and range-clamped.
-
-### Lighting
-
-Each cluster includes addressable RGB LED segments connected in series, with each Derrick owning its own lighting section. Lighting can be used to:
-
-- Illuminate the eyes
-- Set mood and scene color
-- Synchronize with movement and sound cues
-
-### Audio
-
-Each cluster includes two DFPlayer units, each with an SD card containing an identical numbered MP3 library. Audio can be:
-
-- Triggered per Derrick action
-- Triggered by multi-Derrick animations
-- Run independently per cluster
-- Coordinated across multiple clusters
-
-## Sensing and Reactive Behavior
-
-Each cluster includes three PIR sensors:
-
-- Left
-- Center
-- Right
-
-These sensors provide motion events that can be sent back to the MCU and used by QLC+ or other orchestration logic to:
-
-- Trigger performances
-- Redirect gaze toward detected motion
-- Start random or interactive animation sequences
-
-The long-term design also allows for more precise tracking input based on a 360-degree position around the installation.
-
-## Performances and Configuration
-
-The system is intended to support named performances that can span:
-
-- A single Derrick
-- A single cluster
-- Multiple clusters
-- The entire installation
-
-Configurable system concerns include:
-
-- Number of clusters in the installation
-- Number of Derricks present in each cluster
-- Calibration for each Derrick's motion range and aiming
-- Persistent MCU-side settings for orchestration and control
-
-Triggers for performances may include:
-
-- Random timing
-- PIR motion input
-- Manual operator control through the MCU web interface
-
-## Repository Structure
-
-Each deployable target is its own Arduino sketch folder. There are two independent systems that share the same cluster hardware:
+## Repository layout
 
 ```text
 project-derek/
-  derek-mcu/          Halloween MCU: QLC+ Art-Net in, OSC out, ESP-NOW to clusters
-  derek-cluster/      Halloween cluster firmware (+ qlc-fixtures/)
-  derek-mcu-sa/       Standalone MCU: Waveshare ESP32-C5 3.5" touchscreen
-  derek-cluster-sa/   Standalone cluster firmware with built-in sequences
-  qlcplus/            QLC+ workspaces, fixtures, input profiles, animation catalog
-  3d-files/           Printable can, mechanism, and mount parts
-  kicad/, flux-ai-exports/   Cluster controller and can PCB designs
-  print/              Can labels
+├── derek-mcu/            Halloween MCU firmware (ESP32-S3): Art-Net in, OSC out, ESP-NOW to clusters
+│   └── RX480E-QLC-Integration.md   RF fob remote wiring and QLC+ setup
+├── derek-cluster/        Halloween cluster firmware (ESP32-S3)
+│   └── qlc-fixtures/     QLC+ fixture definitions and channel map (README)
+├── derek-mcu-sa/         Standalone MCU firmware for the Waveshare ESP32-C5 3.5" touchscreen
+├── derek-cluster-sa/     Standalone cluster firmware with built-in show sequences
+├── waveshare-test/       Header pin tester for the Waveshare ESP32-C5 board (bench tool, not part of the display)
+├── qlcplus/              QLC+ workspaces, fixtures, input profile, animation catalog, generator scripts
+│   ├── dereks-animation-library-v09.qxw   Current QLC+ workspace
+│   ├── Fixtures/         derek-unit.qxf, derek-cluster-controller.qxf
+│   ├── InputProfiles/    "Derek-MCU Triggers.qxi" (OSC inputs for PIR and remote)
+│   ├── tools/            PowerShell scripts that generated each workspace version and the audio card image
+│   ├── templates/        Agent guide template for the audio source folder
+│   └── priorQLCfiles/    Earlier workspace versions (v01 to v08)
+├── audio/
+│   ├── halloween-QLC-version/        DFPlayer SD-card images v01 to v03 for the Halloween system
+│   └── holiday-standalone-version/   One SD-card image per DFPlayer (cc01 to cc04) for the standalone system
+├── kicad/
+│   ├── cluster_split_kicad_revC/     Cluster controller PCBs: Logic Board and Servo Board, with Gerbers
+│   └── derek-can-pcb/                Per-can interface board (RJ45 in, servos and LEDs out), with Gerbers
+├── flux-ai-exports/      Earlier single-board cluster controller design (v2) exported from Flux.ai
+├── 3d-files/             STL / 3MF printable parts: can mechanism, lids, platforms, enclosures, stencils
+├── print/                Can labels (Mr. Label MR610 LibreOffice templates, Salvation Army soup-can label)
+├── AGENTS.md             Design brief and coding rules for AI coding agents (also useful for humans)
+└── LICENSE               MIT
 ```
 
-### Halloween system (`derek-mcu`, `derek-cluster`)
+Most subfolders have their own README with full details. This page is the overview and tells you where to look.
 
-QLC+ on a PC sends Art-Net to the MCU, which forwards per-Derek channels to the clusters over ESP-NOW (protocol magic `0xD311`). PIR events come back from the clusters and are forwarded to QLC+ as OSC. An RX480E RF remote can trigger shows (see `derek-mcu/RX480E-QLC-Integration.md`).
+---
 
-### Standalone system (`derek-mcu-sa`, `derek-cluster-sa`)
+## Hardware overview
 
-Built for the Salvation Army Red Kettle display, with no PC or QLC+ required. The MCU runs on a Waveshare ESP32-C5-Touch-LCD-3.5. Its touchscreen offers four shows, Rest / Hide, and a Test mode. The clusters store the sequences themselves (timed poses plus DFPlayer tracks), so the MCU sends only short commands: Discover, PlaySequence, Rest, Test, and Status. The protocol uses magic `0x5341` and does not interoperate with the Halloween firmware. See each folder's README for details.
+### A Derek (one can)
 
-## Engineering Guidelines
+- **Two servos.** The pan servo aims the eyes left and right. The lift servo raises and lowers them: 0° is hidden inside the can and 170° is fully raised, which also pushes the lid open.
+- **Four addressable RGB LEDs**, chained in this order: Spotlight LED 1, Spotlight LED 2, Right Eye, Left Eye.
+- **Can interface PCB** ([`kicad/derek-can-pcb/`](kicad/derek-can-pcb/)), connected to the cluster with a straight-through RJ45 patch cable. This is **not Ethernet**. Do not plug it into network equipment.
 
-This project follows a few important design principles:
+  | RJ45 pin | Signal |
+  | --- | --- |
+  | 1, 2 | +5 V |
+  | 3, 4 | GND |
+  | 5 | Pan PWM |
+  | 6 | Lift PWM |
+  | 7 | LED data from the cluster |
+  | 8 | LED data returned to the cluster |
 
-- Keep MCU and cluster responsibilities clearly separated
-- Prefer deterministic, non-blocking runtime behavior
-- Avoid changing hardware mappings unless explicitly required
-- Preserve graceful degradation when hardware components are unavailable
-- Use named constants and configuration structures rather than scattered magic numbers
-- Keep serial logging concise and easy to disable
-- Make persistent-setting defaults explicit and safe
+### A cluster controller
 
-For embedded code, motion, LEDs, audio, radio, and sensing should be able to operate concurrently without blocking the control loop.
+- ESP32-S3 (Hosyond N16R8, 44-pin wide dev board). The firmware is built with the `fri3d_2024_esp32s3` board definition.
+- PCA9685 16-channel PWM servo driver (two channels per Derek, up to eight Dereks).
+- Addressable LED chain running through all eight cans.
+- Two DFPlayer Mini MP3 modules with amplifiers and speakers.
+- Three PIR sensors (left, center, right).
+- 4-bit DIP switch that sets the cluster ID.
 
-## Development Notes
+Cluster ESP32-S3 pin assignments are shared by both firmware systems. Do not change them unless you are also changing the PCB:
 
-All firmware targets ESP32-class boards using the Arduino ESP32 core. The standalone sketches pin their board, core (3.3.12), and library versions in `sketch.yaml`:
+| GPIO | Function | GPIO | Function |
+| --- | --- | --- | --- |
+| 4–7 | Cluster ID DIP (ID0–ID3) | 14 | PCA9685 OE |
+| 8 / 9 | I2C SDA / SCL | 15 / 16 | DFPlayer 2 TX / RX |
+| 10 | LED data | 17 / 18 | DFPlayer 1 TX / RX |
+| 11 / 12 / 13 | PIR left / center / right | | |
 
-```sh
-arduino-cli compile --profile cluster-s3-sa derek-cluster-sa
+### MCUs
+
+- **Halloween MCU:** an ESP32-S3 with a 2.42" 128×64 SSD1309 I2C OLED (GPIO 8/9). It also has a test-mode switch (GPIO4), All Up and All Down buttons (GPIO5 and GPIO6), and an RX480E 433 MHz RF receiver (GPIO15–18).
+- **Standalone MCU:** a Waveshare ESP32-C5-Touch-LCD-3.5, with an RX480E RF receiver read through the board's I/O expander.
+
+The RX480E must be powered from **3.3 V**. ESP32 GPIOs and the Waveshare expander inputs are not 5 V tolerant.
+
+---
+
+## Halloween (QLC+) system
+
+```text
+ QLC+ on a PC ──Art-Net (UDP 6454)──►  derek-mcu  ──ESP-NOW (0xD311)──►  derek-cluster × up to 15
+      ▲                                    │                                   │
+      └────────OSC (UDP 7700)──────────────┘◄──── status + PIR events ─────────┘
+           PIR events, RF remote A–D
+```
+
+- **One Art-Net universe per cluster.** Universe 0 controls cluster 0, and so on.
+- **Channels 1–14** are the *Derek Cluster Controller* fixture: active Dereks, apply outputs, emergency hide, status request, discovery, audio A/B track and trigger, and PIR.
+- **Channels 15–102** are eight *Derek Unit* fixtures of 11 channels each: Pan, Lift, Spotlight RGB, Right Eye RGB, Left Eye RGB.
+- The full channel map and patch addresses are in [`derek-cluster/qlc-fixtures/README.md`](derek-cluster/qlc-fixtures/README.md).
+
+### Setting it up
+
+1. **Install the QLC+ fixtures.** Copy `qlcplus/Fixtures/*.qxf` directly into your QLC+ user fixtures folder (for example `%USERPROFILE%\QLC+\Fixtures`). Do not put them in a manufacturer subfolder. Also copy `qlcplus/InputProfiles/Derek-MCU Triggers.qxi` into the QLC+ input profiles folder.
+2. **Open the workspace.** Open `qlcplus/dereks-animation-library-v09.qxw`. It contains scenes, EFX, chasers, audio-cue functions, and a *Remote Trigger Scenes* Virtual Console page. [`qlcplus/Derek-Animation-Catalog-v09.md`](qlcplus/Derek-Animation-Catalog-v09.md) and [`qlcplus/Derek-QLC-Mapping-Reference-v09.md`](qlcplus/Derek-QLC-Mapping-Reference-v09.md) describe the shows and the audio track assigned to each player.
+3. **Configure the network.** The MCU joins a Wi-Fi network as a station, using `kWifiSsid` and `kWifiPassword` in `derek-mcu.ino`. ESP-NOW then runs on that network's radio channel. Put the QLC+ PC on the same network, and point QLC+ Art-Net output at the MCU.
+4. **Set the OSC return address.** In the MCU's serial console, use `osc host <ip>` to set the IP of the QLC+ PC. In QLC+, enable an OSC input universe on port 7700 for PIR events and the RF remote (`/derek/remote/A`–`D`). See [`derek-mcu/RX480E-QLC-Integration.md`](derek-mcu/RX480E-QLC-Integration.md).
+5. **Load the audio cards.** Copy `audio/halloween-QLC-version/Derek-DFPlayer-SD-Image-v03/` to every DFPlayer card. See [Audio SD-card images](#audio-sd-card-images).
+6. **Set cluster IDs.** Give each cluster a unique ID on its DIP switch, starting at 0. The cluster with ID *n* listens to universe *n*.
+
+### MCU serial console (115200 baud)
+
+Useful commands:
+
+| Command | What it does |
+| --- | --- |
+| `list` | Lists the clusters that have registered with the MCU |
+| `artnet` | Shows Art-Net status |
+| `radio` | Shows ESP-NOW status |
+| `showstate` | Shows the current show state |
+| `osc host <ip>` | Sets the QLC+ PC address for OSC |
+| `speed fast\|medium\|slow` | Sets the movement speed |
+| `dmx`, `audio`, `hide`, `track`, `eyes` | Manual per-cluster or per-Derek test commands (see `derek-mcu.ino`) |
+
+---
+
+## Standalone (Holiday) system
+
+```text
+ Waveshare C5 touchscreen (derek-mcu-sa) ──ESP-NOW ch 1 (0x5341)──► derek-cluster-sa × N
+   4 show buttons, Rest/Hide, Test             ◄── status reports ──
+   RF fob A–D, serial 1–4 / 0 / R
+```
+
+The clusters store the choreography themselves. The MCU only sends short commands: Discover, PlaySequence, Rest, Test, and Status.
+
+| Show | Touch button / RF fob | Audio versions |
+| --- | --- | --- |
+| 1 Merry Christmas | A | 4 |
+| 2 Going Shopping | B | 3 |
+| 3 Thank You for Your Donation | C | 2 |
+| 4 Santa's Helper | D | 2 |
+
+- Each show runs for 20 s and then all Dereks rest. **Rest / Hide** lowers, centers, and blacks out every Derek and stops the audio.
+- Each press of a show plays the next audio version of that show. After the last version it wraps back to the first.
+- The cans do not move in lockstep. Each cluster uses its DIP-switch ID to pick which part each Derek plays, and each Derek runs on its own slightly randomized clock with small pan and lift variations. The tuning constants are explained in [`derek-cluster-sa/README.md`](derek-cluster-sa/README.md).
+- **Test mode:** tap the gear icon at the top left of the screen. Test mode can raise, lower, and pan every Derek, and set all of their LEDs to one color. It is useful for checking wiring before a show.
+- ESP-NOW is fixed to 2.4 GHz channel 1. `src/SAProtocol.h` exists in **both** `derek-mcu-sa/` and `derek-cluster-sa/`, and the two copies must always be changed together.
+
+More detail: [`derek-mcu-sa/README.md`](derek-mcu-sa/README.md) covers the display, RF wiring, buttons, and the LVGL memory note. [`derek-cluster-sa/README.md`](derek-cluster-sa/README.md) covers the sequence format, variation, servo servicing, and health flags.
+
+---
+
+## Audio SD-card images
+
+Each DFPlayer reads `/MP3/NNNN.mp3` from a FAT32 SD card. To make a card, copy the **contents** of an image folder to the card root. The firmware sets the DFPlayer volume to 22 of 30. Check the level with the real amplifiers before a show.
+
+| Folder | System | How to use it |
+| --- | --- | --- |
+| `audio/halloween-QLC-version/Derek-DFPlayer-SD-Image-v03/` | Halloween | **Current.** Put the same image on every card. It has tracks 0501–0511 (quotes and SFX), 0512–0535 (six versions of each RF-remote scene), and some utility cues. `audio-cues.csv` is the authoritative catalog, and `SHA256SUMS.csv` lets you verify a card. |
+| `…-v01`, `…-v02` | Halloween | Older versions, kept for reference. |
+| `audio/holiday-standalone-version/Derek-DFPlayer-SD-Image--sa-v01-ccNN/` | Standalone | **One image per card slot.** cc01 and cc02 are cluster 1's DFPlayers 1 and 2. cc03 and cc04 are cluster 2's. Every card uses the same file names (0001–0011), but each one holds different recordings, so the voices are different on every player. |
+
+Halloween track IDs are **append-only**: never renumber or reuse an ID. To add audio, give it the next free ID, add it to `audio-cues.csv`, and publish a new versioned image. `qlcplus/tools/Build-DerekAudioCardImage.ps1` builds an image from WAV sources with ffmpeg. Its default paths point at the original author's Google Drive, so pass your own `-SourceRoot`, `-CardImageRoot`, and `-FfmpegPath`.
+
+Some of the Halloween clips are excerpts from commercial films and TV. Check that you have permission to use third-party audio before any public performance.
+
+---
+
+## Building and flashing firmware
+
+All firmware is Arduino code for ESP32 boards using the **ESP32 Arduino core** (`esp32:esp32`, 3.3.12 for the pinned sketches). Each folder is a standalone sketch: the `.ino` is at the root and any helper sources are in `src/`.
+
+### Arduino CLI (recommended for the pinned sketches)
+
+```powershell
 arduino-cli compile --profile waveshare-c5-sa derek-mcu-sa
+arduino-cli compile --profile cluster-s3-sa derek-cluster-sa
+arduino-cli compile --profile waveshare-c5-test waveshare-test
 ```
 
-Add `-p <port> --upload` to flash. Build output goes to each folder's `build/` directory, which is git-ignored.
+Add `-p COMx --upload` to flash. The profiles in each `sketch.yaml` pin the board options and the library versions.
 
-## Current Status
+> `derek-cluster-sa` keeps its profile in `sketch.yaml.disabled`. That name lets it build in the Arduino IDE / VS Code extension without the profile getting in the way. To use the `cluster-s3-sa` profile with arduino-cli, rename it to `sketch.yaml`. Its `port:` line is also missing a line break, so fix that too.
 
-Both systems have working firmware. Not yet documented here:
+### Arduino IDE / VS Code (Halloween sketches)
 
-- Hardware BOM and wiring references
-- Calibration workflow
+`derek-mcu` and `derek-cluster` have no `sketch.yaml`. Select:
+
+- **Board:** `esp32:esp32:fri3d_2024_esp32s3`
+- **USB Mode:** Hardware CDC
+- **CPU:** 240 MHz
+- **Flash Mode:** QIO
+- **Loop and Events core:** 1
+
+| Sketch | Libraries |
+| --- | --- |
+| Both cluster sketches | Adafruit NeoPixel 1.15.5, Adafruit PWM Servo Driver Library 3.0.3, Adafruit BusIO 1.17.4, DFPlayerMini_Fast 1.2.4, FireTimer 1.0.5 |
+| `derek-mcu` | Only libraries bundled with the ESP32 core (WiFi, ESP-NOW, Preferences, Wire) |
+| `derek-mcu-sa` | LVGL **8.4.0**, using the `lv_conf.h` included in the sketch folder |
+
+Build output goes to each sketch's `build/` folder. It is git-ignored, and so are `.vscode/` settings.
+
+### Bench tool: `waveshare-test`
+
+Flash this sketch to a Waveshare ESP32-C5 board to see the live level of every header pin as a touchscreen tile. It was used to work out how to wire the RF receiver. See [`waveshare-test/README.md`](waveshare-test/README.md).
+
+---
+
+## PCBs, 3D parts and labels
+
+### Cluster controller PCBs: [`kicad/cluster_split_kicad_revC/`](kicad/cluster_split_kicad_revC/)
+
+The controller is split into two boards connected by a JST cable. The folder name says Rev C, but the boards have been revised past that.
+
+- **Cluster_Logic_Board** (current Gerbers are Rev H, 2026-08-16) holds the ESP32-S3, both DFPlayers, the ID DIP switch, and the PIR and OLED headers. Start with its `README.md`. `ESP32_Pin_Assignments.h` and the pin audit CSV are verification aids.
+- **Cluster_Servo_Board** (current Gerbers are Rev F, 2026-08-16; older Gerbers are in `gerber/old/`) holds the PCA9685 carrier and eight RJ45 jacks, one per can.
+- `README_FIRST.txt`, `BOM.csv`, `INTERCONNECTS.csv`, and `FOOTPRINTS_REV_*.csv` cover footprint caveats, the bill of materials, and board-to-board wiring.
+- Before ordering boards, measure the Hosyond ESP32-S3 with calipers, and run ERC/DRC in KiCad.
+
+### Can PCB: [`kicad/derek-can-pcb/`](kicad/derek-can-pcb/)
+
+Derek_CAN_v4, with current Gerbers in `Gerbers/Derek_CAN_v4b-2026-08-16.zip`. The board has a 1000 µF bulk capacitor, a 100 nF decoupling capacitor, and a 330 Ω LED data resistor.
+
+### Earlier design: [`flux-ai-exports/`](flux-ai-exports/)
+
+This is the v2 single-board cluster controller from Flux.ai, kept for reference. It includes the ODB++, EDIF, IPC-D-356, BOM, and design-review PDF. The KiCad split boards above replaced it.
+
+### 3D-printed parts: [`3d-files/`](3d-files/)
+
+The file names describe each part. When there are several versions, the highest version number is usually the latest. `qtyN` / `xN` in a name means a 3MF plate laid out with N copies.
+
+| Group | Files |
+| --- | --- |
+| Can mechanism | `Chassis…`, `Carriage…`, `Spur Gear…`, `Mech_…` (the v19 chassis has more room for the carriage), `Servo Horn …` eye mounts and pinion |
+| Lids and rings | `DerekCanLidAssembly_75_…` and `_85_…` for 75 mm and 85 mm cans (`Trans` = print in transparent filament) |
+| Platforms | `DerekCan_Platform_75…`, plus a hole template, spot cover, and wire cover |
+| Enclosures | `MCU Enclosure`, `Cluster Board Mount Plate`, `Cluster Logic Board mount`, `PowerSupply Base`, `Audio Amp Box`, `SpeakerCanMount`, `WxEnclosure Cable Holder`, `Waveshare Hand Remote` |
+| PIR housings | `PIR_Housing_A…`, `pir_housing_m12` |
+| Props | `Crate Stencil …` and `Box Stencils` for "US Govt" / "Do not open" crate lettering |
+
+### Labels: [`print/`](print/)
+
+- Mr. Label MR610 templates (LibreOffice `.odt`) for the RJ45 cables that connect universes and Dereks, and for can labels for units 1–4 and 5–8.
+- Salvation Army soup-can label artwork (PNG/JPG, with a layered PSD).
+
+---
+
+## Engineering guidelines
+
+These rules are written in full in [`AGENTS.md`](AGENTS.md). The most important ones:
+
+- **Don't remap hardware.** Leave pin assignments, servo channels, LED order, PIR inputs, and DFPlayer UARTs alone unless the PCB is changing too.
+- **The MCU orchestrates and the cluster owns the hardware.** Clusters keep running whatever hardware is still working and report health back to the MCU.
+- **Use non-blocking `millis()` scheduling.** Avoid `delay()` at runtime. Clamp every servo target to its configured limits.
+- **Treat wireless packet formats as contracts.** When a packet format changes, update the sender and receiver in the same change.
+- Use named constants instead of magic numbers. Keep serial logging concise. Give persistent settings explicit, safe defaults.
+
+---
+
+## Known gaps and gotchas
+
+- **Wi-Fi credentials are hard-coded.** The Halloween MCU's Wi-Fi SSID and password are in `derek-mcu.ino`. Change them for your network, and don't publish real credentials.
+- **Some paths in the docs are out of date.** `derek-cluster-sa/README.md` refers to `AudioFiles-sa/…`, and some audio READMEs refer to `AudioFiles/`. In this repository those folders are `audio/holiday-standalone-version/` and `audio/halloween-QLC-version/`.
+- **QLC+ fixture copies.** `derek-cluster/qlc-fixtures/` and `qlcplus/Fixtures/` both contain the fixture files. Treat `qlcplus/Fixtures/` as the copy QLC+ uses, and keep the two in sync.
+- **Missing documentation.** There is no complete wiring harness diagram, power-distribution guide, or per-Derek calibration workflow yet.
+
+## License
+
+MIT. See [LICENSE](LICENSE). The Waveshare display and touch driver code in `derek-mcu-sa/src` and `waveshare-test/src` is under Waveshare's own license (`src/WAVESHARE-LICENSE.txt`).
