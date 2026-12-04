@@ -1,0 +1,2642 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "388a9e91-0f0e-433a-bd5f-a378c5ea05cf")
+	(paper "A3")
+	(title_block
+		(title "Cluster Servo Board")
+		(date "2026-08-07")
+		(rev "C")
+		(company "Derek Eyes-in-Cans Cluster Controller")
+		(comment 1 "PCA9685 module, eight Derek RJ45s, 5V high-current plane, LED level shifter")
+		(comment 2 "RJ45 CONNECTORS ARE NOT ETHERNET")
+	)
+	(lib_symbols
+		(symbol "Connector_Generic:Conn_01x02"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x02"
+				(at 0 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_01x02_1_1"
+				(rectangle
+					(start -1.27 1.27)
+					(end 1.27 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Connector_Generic:Conn_01x08"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 10.16 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x08"
+				(at 0 -12.7 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x08, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_01x08_1_1"
+				(rectangle
+					(start -1.27 8.89)
+					(end 1.27 -11.43)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 7.747)
+					(end 0 7.493)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 5.207)
+					(end 0 4.953)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -4.953)
+					(end 0 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -7.493)
+					(end 0 -7.747)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -10.033)
+					(end 0 -10.287)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 7.62 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 5.08 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -7.62 0)
+					(length 3.81)
+					(name "Pin_7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -10.16 0)
+					(length 3.81)
+					(name "Pin_8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Connector_Generic:Conn_01x16"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 20.32 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x16"
+				(at 0 -22.86 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x16, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_01x16_1_1"
+				(rectangle
+					(start -1.27 19.05)
+					(end 1.27 -21.59)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 17.907)
+					(end 0 17.653)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 15.367)
+					(end 0 15.113)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 12.827)
+					(end 0 12.573)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 10.287)
+					(end 0 10.033)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 7.747)
+					(end 0 7.493)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 5.207)
+					(end 0 4.953)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -4.953)
+					(end 0 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -7.493)
+					(end 0 -7.747)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -10.033)
+					(end 0 -10.287)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -12.573)
+					(end 0 -12.827)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -15.113)
+					(end 0 -15.367)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -17.653)
+					(end 0 -17.907)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -20.193)
+					(end 0 -20.447)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 17.78 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 15.24 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 12.7 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 10.16 0)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 7.62 0)
+					(length 3.81)
+					(name "Pin_5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 5.08 0)
+					(length 3.81)
+					(name "Pin_6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -7.62 0)
+					(length 3.81)
+					(name "Pin_11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -10.16 0)
+					(length 3.81)
+					(name "Pin_12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -12.7 0)
+					(length 3.81)
+					(name "Pin_13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -15.24 0)
+					(length 3.81)
+					(name "Pin_14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -17.78 0)
+					(length 3.81)
+					(name "Pin_15"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "15"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -20.32 0)
+					(length 3.81)
+					(name "Pin_16"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "16"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+	)
+	(text "DEREK 4 / J5\nPAN=PWM6 LIFT=PWM7"
+		(exclude_from_sim no)
+		(at 163.83 104.14 0)
+		(effects
+			(font
+				(size 1.397 1.397)
+				(thickness 0.2794)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "09a3aa62-2baf-4f60-acb9-2a4a9852eefd")
+	)
+	(text "PCB STACKUP: 4 layers recommended — F.Cu signals/pours, In1 +5V plane, In2 GND plane, B.Cu signals/pours.\nUse 2 oz outer copper if practical, generous via stitching at every RJ45 power pad, and verify connector current ratings."
+		(exclude_from_sim no)
+		(at 17.78 223.52 0)
+		(effects
+			(font
+				(size 1.778 1.778)
+				(thickness 0.3556)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "1000c401-97dd-41f6-95f8-9a53e5fa397e")
+	)
+	(text "DEREK 2 / J3\nPAN=PWM2 LIFT=PWM3"
+		(exclude_from_sim no)
+		(at 74.93 104.14 0)
+		(effects
+			(font
+				(size 1.397 1.397)
+				(thickness 0.2794)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "29301d3d-5035-412e-b2e3-17bb306d4374")
+	)
+	(text "DEREK 8 / J9\nPAN=PWM14 LIFT=PWM15"
+		(exclude_from_sim no)
+		(at 341.63 104.14 0)
+		(effects
+			(font
+				(size 1.397 1.397)
+				(thickness 0.2794)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "39058b7d-b6c3-48e5-9481-bbfe90f37ff3")
+	)
+	(text "J10/J11 are parallel. Use high-current terminals and heavy conductors. Board ceiling ~{15A.}"
+		(exclude_from_sim no)
+		(at 287.02 69.85 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.254)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "41cd2645-681e-4af6-ab32-e93cf422f92a")
+	)
+	(text "JP1: J2 OUT / J3 IN / J2 IN     JP2: J3 OUT / J4 IN / J3 IN     JP3: J4 OUT / J5 IN / J4 IN"
+		(exclude_from_sim no)
+		(at 17.78 175.26 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(thickness 0.3048)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "4e0526a2-23f5-4fa4-b5bc-a0b302973dbf")
+	)
+	(text "DEREK 5 / J6\nPAN=PWM8 LIFT=PWM9"
+		(exclude_from_sim no)
+		(at 208.28 104.14 0)
+		(effects
+			(font
+				(size 1.397 1.397)
+				(thickness 0.2794)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "55930451-e8e0-49cc-bca9-7b54755bbb64")
+	)
+	(text "POWER DECOUPLING"
+		(exclude_from_sim no)
+		(at 17.78 200.66 0)
+		(effects
+			(font
+				(size 2.032 2.032)
+				(thickness 0.4064)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "57b1bdce-4b7b-4e03-9813-76bf8c2662ba")
+	)
+	(text "Every port: 1 +5V, 2 +5V, 3 GND, 4 GND, 5 PAN PWM, 6 LIFT PWM, 7 LED DATA IN, 8 LED DATA OUT"
+		(exclude_from_sim no)
+		(at 17.78 95.25 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(thickness 0.3048)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "5f0bb693-ae25-4435-bf70-b7037328718b")
+	)
+	(text "DEREK 6 / J7\nPAN=PWM10 LIFT=PWM11"
+		(exclude_from_sim no)
+		(at 252.73 104.14 0)
+		(effects
+			(font
+				(size 1.397 1.397)
+				(thickness 0.2794)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "6161a18e-a325-4ee7-a9b9-9976ddc3aa34")
+	)
+	(text "JP4: J5 OUT / J6 IN / J5 IN     JP5: J6 OUT / J7 IN / J6 IN     JP6: J7 OUT / J8 IN / J7 IN     JP7: J8 OUT / J9 IN / J8 IN"
+		(exclude_from_sim no)
+		(at 17.78 182.88 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(thickness 0.3048)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "673abd5b-48b3-4cd6-b8f2-a9b482bb0174")
+	)
+	(text "U1 - ADAFRUIT PCA9685 16-CHANNEL SERVO MODULE"
+		(exclude_from_sim no)
+		(at 109.22 30.48 0)
+		(effects
+			(font
+				(size 2.032 2.032)
+				(thickness 0.4064)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "6fb92426-9f76-4965-b863-86a0ccb8a68c")
+	)
+	(text "DEREK 3 / J4\nPAN=PWM4 LIFT=PWM5"
+		(exclude_from_sim no)
+		(at 119.38 104.14 0)
+		(effects
+			(font
+				(size 1.397 1.397)
+				(thickness 0.2794)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "77b619e0-1994-4251-b176-5113e977c4f5")
+	)
+	(text "CLUSTER SERVO BOARD - REV C"
+		(exclude_from_sim no)
+		(at 17.78 13.97 0)
+		(effects
+			(font
+				(size 3.556 3.556)
+				(thickness 0.7112)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "7c69fa75-0877-4506-a342-d09c927c0b53")
+	)
+	(text "C1-C4: 1000uF/10V low-ESR, one per two Derek ports. C5-C12: 100nF branch bypass. C13: 100nF at U2. C14: 10uF local logic bulk."
+		(exclude_from_sim no)
+		(at 17.78 208.28 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(thickness 0.3048)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "8ccdc44d-aa04-401b-bdab-a4d910b380f1")
+	)
+	(text "DEREK RJ45 PORTS - NOT ETHERNET"
+		(exclude_from_sim no)
+		(at 17.78 88.9 0)
+		(effects
+			(font
+				(size 2.286 2.286)
+				(thickness 0.4572)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "9414e0fb-427e-4652-a8db-8f16680c9938")
+	)
+	(text "Power U2 from +5V_SERVO; 100nF directly at VCC/GND. Tie gate OE low."
+		(exclude_from_sim no)
+		(at 208.28 66.04 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.254)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "974d0284-9cca-4596-b66f-ff8c92131228")
+	)
+	(text "HIGH-CURRENT 5V INPUT"
+		(exclude_from_sim no)
+		(at 287.02 30.48 0)
+		(effects
+			(font
+				(size 2.032 2.032)
+				(thickness 0.4064)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "977bc348-b5dd-4d76-86ff-33f14b24cdd9")
+	)
+	(text "VCC = +3V3_LOGIC; V+ = +5V_SERVO; GND common; SDA/SCL from J1; OE from J1"
+		(exclude_from_sim no)
+		(at 109.22 36.83 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(thickness 0.3048)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "9de41865-4a01-4632-980a-1d1a39cf2840")
+	)
+	(text "LED DATA CHAIN / BYPASS JUMPERS"
+		(exclude_from_sim no)
+		(at 17.78 154.94 0)
+		(effects
+			(font
+				(size 2.032 2.032)
+				(thickness 0.4064)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "a1a0a22e-1dfc-4700-bd5f-41b23b2fc163")
+	)
+	(text "J1 - JST-XH-8 FROM LOGIC BOARD"
+		(exclude_from_sim no)
+		(at 19.05 30.48 0)
+		(effects
+			(font
+				(size 2.032 2.032)
+				(thickness 0.4064)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "c05874e7-2f77-4e4f-bac3-c172b1063ce7")
+	)
+	(text "WARNING: THESE RJ45 CONNECTORS CARRY 5V SERVO/LED POWER. THEY ARE NOT ETHERNET PORTS."
+		(exclude_from_sim no)
+		(at 17.78 246.38 0)
+		(effects
+			(font
+				(size 2.286 2.286)
+				(thickness 0.4572)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "cb5e9181-22ed-42c0-be95-42a8600a0904")
+	)
+	(text "High-current board. 8 Derek ports = 16 servos. Separate 5V input. 4-layer recommended."
+		(exclude_from_sim no)
+		(at 17.78 20.32 0)
+		(effects
+			(font
+				(size 2.032 2.032)
+				(thickness 0.4064)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "dca84146-5826-4379-98d7-f87f624dcc3d")
+	)
+	(text "LED_5V -> J2 pin7. Each Derek returns data on pin8. JP1..JP7 selects NORMAL(returned output) or BYPASS(current input) for the next Derek."
+		(exclude_from_sim no)
+		(at 17.78 162.56 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+				(thickness 0.3048)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "e54fa90a-514a-4ada-918f-a70c2777021f")
+	)
+	(text "DEREK 1 / J2\nPAN=PWM0 LIFT=PWM1"
+		(exclude_from_sim no)
+		(at 30.48 104.14 0)
+		(effects
+			(font
+				(size 1.397 1.397)
+				(thickness 0.2794)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "f04a3cb0-3d24-4dba-9709-aeb2c7c69211")
+	)
+	(text "DEREK 7 / J8\nPAN=PWM12 LIFT=PWM13"
+		(exclude_from_sim no)
+		(at 297.18 104.14 0)
+		(effects
+			(font
+				(size 1.397 1.397)
+				(thickness 0.2794)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "fd3dfe6a-7636-4368-915e-8162bdc30864")
+	)
+	(label "+3V3_LOGIC"
+		(at 63.5 45.72 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "0899398f-ef92-42d9-a922-8d8589f7effb")
+	)
+	(label "LED_DATA_3V3"
+		(at 63.5 53.34 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "207e0ce6-ba09-41d7-bfce-871899dff1c1")
+	)
+	(label "SPARE"
+		(at 63.5 58.42 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "653896d4-df87-469d-b81b-22e77456a7cb")
+	)
+	(label "GND"
+		(at 63.5 40.64 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "704ee5b1-c2ff-43f8-b393-41538eea19e2")
+	)
+	(label "I2C_SDA"
+		(at 63.5 48.26 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7475d270-3b83-447a-8585-1bd42c9f9b84")
+	)
+	(label "I2C_SCL"
+		(at 63.5 50.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b1ba3404-3da4-4ce9-81f7-251bbc8a255a")
+	)
+	(label "GND"
+		(at 63.5 43.18 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "edc6b38b-b207-49ce-8d49-6d1c8ebcbab7")
+	)
+	(label "PCA_OE_N"
+		(at 63.5 55.88 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f09e4baf-65d2-4eb0-807e-0ce1a88b7bb5")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x08")
+		(at 48.26 48.26 0)
+		(mirror y)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "00000000-0000-0000-0000-000000000001")
+		(property "Reference" "J1"
+			(at 50.3428 35.1282 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "LOGIC INTERCONNECT"
+			(at 50.3428 37.4396 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 48.26 48.26 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 48.26 48.26 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 48.26 48.26 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "7"
+			(uuid "512991c1-53dd-4150-958f-8922ca5ca772")
+		)
+		(pin "3"
+			(uuid "bd55a253-1c68-4826-9a2e-c71ca5ef7a86")
+		)
+		(pin "8"
+			(uuid "5ddea803-80af-4e6c-8016-97facd632021")
+		)
+		(pin "6"
+			(uuid "3a274ef4-493a-436a-829c-91b2ba770e49")
+		)
+		(pin "1"
+			(uuid "ff68b8cf-38cf-451f-95ca-af96edc4fdaf")
+		)
+		(pin "4"
+			(uuid "8f171045-d38d-4f0d-944a-72f854fdcb64")
+		)
+		(pin "2"
+			(uuid "7e9dd233-06b2-4afe-bd34-f8a009296962")
+		)
+		(pin "5"
+			(uuid "e386c79d-92d7-47dc-a342-078b7d86ea90")
+		)
+		(instances
+			(project "Cluster_Servo_Board"
+				(path "/388a9e91-0f0e-433a-bd5f-a378c5ea05cf"
+					(reference "J1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x16")
+		(at 149.86 58.42 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "00000000-0000-0000-0000-000000000002")
+		(property "Reference" "U1"
+			(at 151.892 58.6232 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "Adafruit PCA9685 PWM CH0..CH15"
+			(at 151.892 60.9346 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 149.86 58.42 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 149.86 58.42 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 149.86 58.42 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "6"
+			(uuid "cc4aab10-5b36-4f76-b769-96f59414ffaf")
+		)
+		(pin "3"
+			(uuid "927828b0-190d-49a8-92ab-b48d71d1fd54")
+		)
+		(pin "15"
+			(uuid "d7d2139d-5ae8-4a10-8b5a-766bf81467b2")
+		)
+		(pin "5"
+			(uuid "80d3deb5-f88c-4fd5-97fc-8bdb179e2954")
+		)
+		(pin "9"
+			(uuid "4348442e-9e49-4cbf-8ece-d0844a6d6ec5")
+		)
+		(pin "10"
+			(uuid "d7f9e715-98c3-4371-aeb3-6a8fae6deb20")
+		)
+		(pin "14"
+			(uuid "f8a0963b-ede3-485c-a926-0533349ed5b7")
+		)
+		(pin "8"
+			(uuid "2751aeeb-842e-412c-ae23-7304da062e6e")
+		)
+		(pin "7"
+			(uuid "2e841337-e37e-4311-99ed-e95fde5cb172")
+		)
+		(pin "11"
+			(uuid "b74493aa-cbb8-447e-954d-c98fa5b8e1ce")
+		)
+		(pin "12"
+			(uuid "6f89b372-e2c8-4c2c-a8e2-d784c2d96ad7")
+		)
+		(pin "13"
+			(uuid "ac1d6871-0a2d-42ca-9a7c-e1d10a6f9099")
+		)
+		(pin "1"
+			(uuid "129cf432-bb1e-45f8-b878-f1e3709e563e")
+		)
+		(pin "2"
+			(uuid "c11eb7f8-18bb-4da5-9b73-6eeea776d97c")
+		)
+		(pin "16"
+			(uuid "f1d81178-d246-489d-8b50-e77345bfb093")
+		)
+		(pin "4"
+			(uuid "2802af53-0d87-4713-a8c9-6715ab695643")
+		)
+		(instances
+			(project "Cluster_Servo_Board"
+				(path "/388a9e91-0f0e-433a-bd5f-a378c5ea05cf"
+					(reference "U1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x02")
+		(at 307.34 44.45 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "00000000-0000-0000-0000-000000000004")
+		(property "Reference" "J10"
+			(at 309.372 44.6532 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "5V/GND INPUT A"
+			(at 309.372 46.9646 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 307.34 44.45 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 307.34 44.45 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 307.34 44.45 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5d0387c3-17ab-4374-b041-36b7e671cde2")
+		)
+		(pin "2"
+			(uuid "6b5c9f34-88ac-4a05-964d-c03bdfc1a00e")
+		)
+		(instances
+			(project "Cluster_Servo_Board"
+				(path "/388a9e91-0f0e-433a-bd5f-a378c5ea05cf"
+					(reference "J10")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x02")
+		(at 307.34 57.15 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "00000000-0000-0000-0000-000000000005")
+		(property "Reference" "J11"
+			(at 309.372 57.3532 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "5V/GND INPUT B"
+			(at 309.372 59.6646 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 307.34 57.15 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 307.34 57.15 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 307.34 57.15 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "04841487-fd9a-4562-8500-6fb1457df830")
+		)
+		(pin "2"
+			(uuid "3cfc16a7-e533-4735-84bc-3165ede34236")
+		)
+		(instances
+			(project "Cluster_Servo_Board"
+				(path "/388a9e91-0f0e-433a-bd5f-a378c5ea05cf"
+					(reference "J11")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x08")
+		(at 30.48 127 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "00000000-0000-0000-0000-000000000021")
+		(property "Reference" "J2"
+			(at 32.512 127.2032 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "RJ45 DEREK 1"
+			(at 32.512 129.5146 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Connector_RJ:RJ45_Amphenol_54602-x08_Horizontal"
+			(at 0 254 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 30.48 127 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 30.48 127 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "bdeca21f-7260-4374-bfcc-5b6f10b91002")
+		)
+		(pin "5"
+			(uuid "928188d1-ae85-4eb7-842a-ed7c779e43cb")
+		)
+		(pin "6"
+			(uuid "2fcfa407-0f0c-4368-b74e-ba18cbf7daa6")
+		)
+		(pin "8"
+			(uuid "78310bb1-0b94-4797-8ecc-a374fb765ef5")
+		)
+		(pin "2"
+			(uuid "a8b62768-3f45-4c11-82da-b2c9b9f188f9")
+		)
+		(pin "3"
+			(uuid "68d868bb-a483-4945-a363-63b87a8cc3fe")
+		)
+		(pin "4"
+			(uuid "7049438a-3197-4286-a875-5523689383dd")
+		)
+		(pin "7"
+			(uuid "00a6fd08-d540-49be-8804-83a06fd70ba4")
+		)
+		(instances
+			(project "Cluster_Servo_Board"
+				(path "/388a9e91-0f0e-433a-bd5f-a378c5ea05cf"
+					(reference "J2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x08")
+		(at 74.93 127 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "00000000-0000-0000-0000-000000000022")
+		(property "Reference" "J3"
+			(at 76.962 127.2032 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "RJ45 DEREK 2"
+			(at 76.962 129.5146 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Connector_RJ:RJ45_Amphenol_54602-x08_Horizontal"
+			(at 0 254 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 74.93 127 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 74.93 127 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "4"
+			(uuid "2c438770-1871-4548-824a-4b585aa12006")
+		)
+		(pin "3"
+			(uuid "71cc43ce-e88a-4125-9b42-211a6966f1ec")
+		)
+		(pin "5"
+			(uuid "3ca5a87b-6654-42ce-96b8-75ea5568aed9")
+		)
+		(pin "6"
+			(uuid "c333b8d5-a1cd-4c26-8ff2-61bcaf6d6475")
+		)
+		(pin "7"
+			(uuid "0f44c431-5056-4da4-a3d5-25356f8052af")
+		)
+		(pin "1"
+			(uuid "e1a0d1d5-a0b2-4e96-a556-49c46198f5cf")
+		)
+		(pin "2"
+			(uuid "bc2ed8d8-bfe1-40b5-847e-a3d671ef22df")
+		)
+		(pin "8"
+			(uuid "53da29ee-6a44-40cd-8e6b-dbc43be6999a")
+		)
+		(instances
+			(project "Cluster_Servo_Board"
+				(path "/388a9e91-0f0e-433a-bd5f-a378c5ea05cf"
+					(reference "J3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x08")
+		(at 119.38 127 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "00000000-0000-0000-0000-000000000023")
+		(property "Reference" "J4"
+			(at 121.412 127.2032 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "RJ45 DEREK 3"
+			(at 121.412 129.5146 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Connector_RJ:RJ45_Amphenol_54602-x08_Horizontal"
+			(at 0 254 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 119.38 127 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 119.38 127 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "7"
+			(uuid "cfbd8d14-c5e4-494c-876f-94ecdb522422")
+		)
+		(pin "1"
+			(uuid "c347ec6f-764a-4dc7-b6be-9eda5e62adfd")
+		)
+		(pin "8"
+			(uuid "f31f7e1b-67f8-4891-9bcb-b6c622956d2a")
+		)
+		(pin "2"
+			(uuid "cbe3cec8-7c53-40bc-922f-774ca6c08cab")
+		)
+		(pin "4"
+			(uuid "4a82c0db-f7ed-4cdd-93c9-975b36fea783")
+		)
+		(pin "5"
+			(uuid "71dca275-16b7-409a-9ab3-6e690ba02613")
+		)
+		(pin "3"
+			(uuid "8318af76-554a-456a-ae9d-ba109664d5c0")
+		)
+		(pin "6"
+			(uuid "985bfb7e-636f-4069-8451-17fa6c0bb44c")
+		)
+		(instances
+			(project "Cluster_Servo_Board"
+				(path "/388a9e91-0f0e-433a-bd5f-a378c5ea05cf"
+					(reference "J4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x08")
+		(at 163.83 127 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "00000000-0000-0000-0000-000000000024")
+		(property "Reference" "J5"
+			(at 165.862 127.2032 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "RJ45 DEREK 4"
+			(at 165.862 129.5146 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Connector_RJ:RJ45_Amphenol_54602-x08_Horizontal"
+			(at 0 254 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 163.83 127 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 163.83 127 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "3"
+			(uuid "85b54e1e-3cbc-45aa-a160-8b3c69cca3dc")
+		)
+		(pin "8"
+			(uuid "76da51ba-ab62-48b5-9896-5a969938b449")
+		)
+		(pin "2"
+			(uuid "aa73b218-79e2-4004-bbd4-84be28259207")
+		)
+		(pin "1"
+			(uuid "cdb979c4-518e-4022-8469-82059785d886")
+		)
+		(pin "4"
+			(uuid "3fa67a05-e3e7-4ec1-b661-2be189ad592b")
+		)
+		(pin "5"
+			(uuid "070471f8-525c-43da-a81d-f343b1674e8f")
+		)
+		(pin "6"
+			(uuid "0cfcf13b-1531-473a-8191-f9a6ce74bcdb")
+		)
+		(pin "7"
+			(uuid "3f6951f7-25fe-446b-ae72-f5b242a8d189")
+		)
+		(instances
+			(project "Cluster_Servo_Board"
+				(path "/388a9e91-0f0e-433a-bd5f-a378c5ea05cf"
+					(reference "J5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x08")
+		(at 208.28 127 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "00000000-0000-0000-0000-000000000025")
+		(property "Reference" "J6"
+			(at 210.312 127.2032 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "RJ45 DEREK 5"
+			(at 210.312 129.5146 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Connector_RJ:RJ45_Amphenol_54602-x08_Horizontal"
+			(at 0 254 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 208.28 127 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 208.28 127 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "8"
+			(uuid "986c736d-2441-432c-8f57-e24cf60e7875")
+		)
+		(pin "6"
+			(uuid "b8866edc-744b-4e27-873b-93052cdd8d7c")
+		)
+		(pin "7"
+			(uuid "22370a83-fe37-4dc1-93fe-9d8e3ee5c82f")
+		)
+		(pin "1"
+			(uuid "165eeb87-3fa1-435c-8bdf-f982a4c989c8")
+		)
+		(pin "2"
+			(uuid "c28360ea-df09-47c7-a562-8952ec9d10ff")
+		)
+		(pin "3"
+			(uuid "73599592-a166-4b25-a4bc-a0a9fc502126")
+		)
+		(pin "4"
+			(uuid "22e3c465-1cf5-4e1c-8cfd-0723d8c3dd8f")
+		)
+		(pin "5"
+			(uuid "e81d6eff-d2a4-480f-b489-b3d62d92dc46")
+		)
+		(instances
+			(project "Cluster_Servo_Board"
+				(path "/388a9e91-0f0e-433a-bd5f-a378c5ea05cf"
+					(reference "J6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x08")
+		(at 252.73 127 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "00000000-0000-0000-0000-000000000026")
+		(property "Reference" "J7"
+			(at 254.762 127.2032 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "RJ45 DEREK 6"
+			(at 254.762 129.5146 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Connector_RJ:RJ45_Amphenol_54602-x08_Horizontal"
+			(at 0 254 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 252.73 127 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 252.73 127 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "3"
+			(uuid "895df745-42ad-41cc-b933-cc0e8afcc859")
+		)
+		(pin "6"
+			(uuid "52f6f551-3fd8-46dd-94cc-6228ff03039c")
+		)
+		(pin "8"
+			(uuid "a11faeb2-e967-4699-abb0-469b25c59063")
+		)
+		(pin "1"
+			(uuid "70d833b5-bf48-464d-8824-47d222885546")
+		)
+		(pin "5"
+			(uuid "cb3d3673-8bf9-42ef-8270-3e976ee88ba0")
+		)
+		(pin "4"
+			(uuid "e106a627-b043-41bf-aa05-a5d3fe8ada2a")
+		)
+		(pin "2"
+			(uuid "24d98f93-b710-4902-bfca-682b31387ca7")
+		)
+		(pin "7"
+			(uuid "d388d3d1-4991-468c-abea-ea46b18f4aed")
+		)
+		(instances
+			(project "Cluster_Servo_Board"
+				(path "/388a9e91-0f0e-433a-bd5f-a378c5ea05cf"
+					(reference "J7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x08")
+		(at 297.18 127 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "00000000-0000-0000-0000-000000000027")
+		(property "Reference" "J8"
+			(at 299.212 127.2032 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "RJ45 DEREK 7"
+			(at 299.212 129.5146 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Connector_RJ:RJ45_Amphenol_54602-x08_Horizontal"
+			(at 0 254 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 297.18 127 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 297.18 127 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "6"
+			(uuid "643c5d99-02dc-4c6c-9f59-56eb5c742082")
+		)
+		(pin "2"
+			(uuid "e6610dd0-9795-4cb6-b964-2e790b26034d")
+		)
+		(pin "3"
+			(uuid "ddf5ad0c-dfd1-4854-97e6-e7c298584cc7")
+		)
+		(pin "7"
+			(uuid "5cb3d02c-937d-4758-892f-984176b73266")
+		)
+		(pin "8"
+			(uuid "3faa6ca6-83a5-47fb-9332-1513b5a7732d")
+		)
+		(pin "4"
+			(uuid "da3fbe01-9a15-49b2-a536-4664fa682fc4")
+		)
+		(pin "1"
+			(uuid "ac2b6d9f-d2c5-425a-92be-6768ae0c9b60")
+		)
+		(pin "5"
+			(uuid "48e80637-acbb-432c-b1f6-79414cf2f8bd")
+		)
+		(instances
+			(project "Cluster_Servo_Board"
+				(path "/388a9e91-0f0e-433a-bd5f-a378c5ea05cf"
+					(reference "J8")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x08")
+		(at 341.63 127 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "00000000-0000-0000-0000-000000000028")
+		(property "Reference" "J9"
+			(at 343.662 127.2032 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "RJ45 DEREK 8"
+			(at 343.662 129.5146 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Connector_RJ:RJ45_Amphenol_54602-x08_Horizontal"
+			(at 0 254 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 341.63 127 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 341.63 127 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8b058e1f-81e5-4788-b39c-58811ab59aa6")
+		)
+		(pin "2"
+			(uuid "9a823f3c-6f8b-4101-82d8-22e15581bf63")
+		)
+		(pin "4"
+			(uuid "694cfd3b-3232-4944-a75a-dfd2c419fe18")
+		)
+		(pin "3"
+			(uuid "f00ac2fa-c591-4db5-adcd-cbba20ae7472")
+		)
+		(pin "8"
+			(uuid "521ac870-7b49-4255-abe0-6dd684abb2f2")
+		)
+		(pin "6"
+			(uuid "6694b2a0-6df2-4852-bad2-9602e376d023")
+		)
+		(pin "7"
+			(uuid "90907f02-6695-4dfb-be59-f35bc0c1035e")
+		)
+		(pin "5"
+			(uuid "234f8f22-b8f6-4651-8990-f699233f1cc5")
+		)
+		(instances
+			(project "Cluster_Servo_Board"
+				(path "/388a9e91-0f0e-433a-bd5f-a378c5ea05cf"
+					(reference "J9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

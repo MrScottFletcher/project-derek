@@ -1,0 +1,11 @@
+default_profile: waveshare-c5-sa
+profiles:
+  waveshare-c5-sa:
+    fqbn: esp32:esp32:esp32c5:CDCOnBoot=cdc,PSRAM=enabled,FlashMode=qio,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB
+    port: COM4
+    protocol: serial
+    platforms:
+      - platform: esp32:esp32 (3.3.12)
+        platform_index_url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+    libraries:
+      - lvgl (8.4.0)
